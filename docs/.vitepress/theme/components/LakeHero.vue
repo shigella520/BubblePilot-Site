@@ -2,6 +2,7 @@
 import { computed, onMounted, ref, watch } from "vue";
 import { useData, withBase } from "vitepress";
 import { ArrowRight, ChevronDown, MoonStar, Sun, Sunset, MessageCircle } from "lucide-vue-next";
+import PelicanRide from "./PelicanRide.vue";
 
 const moments = [
   {
@@ -50,12 +51,15 @@ onMounted(() => {
         <a href="#scenarios"><MessageCircle />体验场景</a>
       </div>
     </div>
-    <div :key="moment.image" class="exchange" aria-live="polite">
-      <div class="ask">{{ moment.question }}</div>
-      <div class="response">
-        <img :src="withBase('/bubblepilot-icon.png')" width="44" height="44" alt="小泡" />
-        <div>{{ moment.answer }}</div>
+    <div class="lake-scene">
+      <div :key="moment.image" class="exchange" aria-live="polite">
+        <div class="ask">{{ moment.question }}</div>
+        <div class="response">
+          <img :src="withBase('/bubblepilot-icon.png')" width="44" height="44" alt="小泡" />
+          <div>{{ moment.answer }}</div>
+        </div>
       </div>
+      <PelicanRide :scene="moment.image" />
     </div>
     <div class="times" role="group" aria-label="切换一天中的对话">
       <span class="lens" :style="{ transform: 'translateX(' + active * 100 + '%)' }" />
@@ -134,10 +138,15 @@ em { color: var(--hero-blue); font-style: normal; letter-spacing: -.038em; trans
 .night .actions a:first-child { background: #0574ec; }
 .actions a:hover { transform: translateY(-3px); box-shadow: 0 8px 24px #14284530; }
 .actions svg { width: 18px; height: 18px; }
-.exchange {
+.lake-scene {
   position: absolute;
-  left: 50%;
-  top: 54%;
+  inset: 54% 0 calc(5% + 50px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.exchange {
+  flex: none;
   width: min(36%, 535px);
   display: grid;
   gap: 16px;
@@ -145,7 +154,6 @@ em { color: var(--hero-blue); font-style: normal; letter-spacing: -.038em; trans
   font-weight: 500;
   font-size: clamp(16px, 1.2vw, 20px);
   line-height: 1.55;
-  transform: translateX(-50%);
 }
 .ask, .response div {
   position: relative;
@@ -231,7 +239,8 @@ em { color: var(--hero-blue); font-style: normal; letter-spacing: -.038em; trans
   .actions { margin-top: 22px; gap: 10px; }
   .actions a { font-size: 14px; padding: 0 17px; height: 44px; gap: 6px; }
   .actions svg { width: 16px; }
-  .exchange { top: 52%; width: min(84%, 365px); gap: 11px; font-size: 14px; }
+  .lake-scene { inset: 52% 0 calc(3% + 46px); }
+  .exchange { width: min(84%, 365px); gap: 11px; font-size: 14px; }
   .response { gap: 8px; }
   .response div { max-width: min(81%, 16em); }
   .times { bottom: 3%; }
