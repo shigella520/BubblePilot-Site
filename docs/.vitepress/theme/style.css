@@ -3,26 +3,44 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ============================================================
-   BubblePilot Brand Tokens & VitePress Override Protection
+   BubblePilot Brand Tokens — Apple Light-First + Dark Harmony
    ============================================================ */
 :root {
-  --vp-c-brand-1: #0a84ff;
-  --vp-c-brand-2: #3b9eff;
-  --vp-c-brand-3: #0066cc;
-  --vp-c-brand-soft: rgba(10, 132, 255, 0.14);
+  --vp-c-brand-1: #0071e3;
+  --vp-c-brand-2: #0a84ff;
+  --vp-c-brand-3: #005bb5;
+  --vp-c-brand-soft: rgba(0, 113, 227, 0.12);
 
-  --bp-bg: #f6f8fc;
-  --bp-bg-card: rgba(255, 255, 255, 0.85);
-  --bp-bg-card-strong: rgba(255, 255, 255, 0.96);
-  --bp-border: rgba(15, 23, 42, 0.09);
-  --bp-border-hover: rgba(10, 132, 255, 0.35);
-  --bp-text: #0f172a;
-  --bp-text-muted: #475569;
-  --bp-text-subtle: #64748b;
-  --bp-shadow-card: 0 18px 50px -24px rgba(15, 23, 42, 0.14);
+  --vp-c-bg: #fbfbfd;
+  --vp-c-bg-alt: #f5f5f7;
+  --vp-c-bg-soft: #f5f5f7;
+
+  --bp-bg: #fbfbfd;
+  --bp-bg-subtle: #f5f5f7;
+  --bp-bg-card: rgba(255, 255, 255, 0.88);
+  --bp-bg-card-strong: #ffffff;
+  --bp-border: rgba(15, 23, 42, 0.08);
+  --bp-border-hover: rgba(0, 113, 227, 0.34);
+  --bp-text: #1d1d1f;
+  --bp-text-muted: #515154;
+  --bp-text-subtle: #6e6e73;
+  --bp-shadow-card:
+    0 20px 50px -24px rgba(15, 23, 42, 0.12),
+    0 2px 8px -2px rgba(15, 23, 42, 0.05);
+
+  /* Authentic iOS 18 Light Mode iMessage */
+  --imsg-canvas: #ffffff;
+  --imsg-chrome: rgba(247, 247, 249, 0.92);
+  --imsg-in-bg: #e9e9eb;
+  --imsg-in-text: #1d1d1f;
+  --imsg-border: rgba(15, 23, 42, 0.09);
+  --imsg-muted: #6e6e73;
 }
 
 .dark {
+  --vp-c-brand-1: #0a84ff;
+  --vp-c-brand-2: #3b9eff;
+  --vp-c-brand-3: #0066cc;
   --vp-c-bg: #04060e;
   --vp-c-bg-alt: #070b17;
   --vp-c-bg-elv: #0b1122;
@@ -31,14 +49,23 @@
   --vp-c-divider: rgba(255, 255, 255, 0.07);
 
   --bp-bg: #04060e;
-  --bp-bg-card: rgba(13, 19, 36, 0.72);
-  --bp-bg-card-strong: rgba(15, 23, 42, 0.92);
+  --bp-bg-subtle: #080d1c;
+  --bp-bg-card: rgba(13, 19, 36, 0.76);
+  --bp-bg-card-strong: rgba(15, 23, 42, 0.94);
   --bp-border: rgba(255, 255, 255, 0.085);
   --bp-border-hover: rgba(56, 189, 248, 0.38);
-  --bp-text: #f8fafc;
-  --bp-text-muted: #94a3b8;
-  --bp-text-subtle: #64748b;
-  --bp-shadow-card: 0 24px 60px -24px rgba(0, 0, 0, 0.75);
+  --bp-text: #f5f5f7;
+  --bp-text-muted: #a1a1aa;
+  --bp-text-subtle: #71717a;
+  --bp-shadow-card: 0 24px 60px -24px rgba(0, 0, 0, 0.78);
+
+  /* Authentic iOS 18 Dark Mode iMessage */
+  --imsg-canvas: #000000;
+  --imsg-chrome: rgba(20, 20, 22, 0.92);
+  --imsg-in-bg: #262629;
+  --imsg-in-text: #f5f5f7;
+  --imsg-border: rgba(255, 255, 255, 0.1);
+  --imsg-muted: #8e8e93;
 }
 
 html {
@@ -47,6 +74,11 @@ html {
 
 .VPNavBar {
   backdrop-filter: blur(20px);
+}
+
+html:not(.dark) .VPNavBar:not(.home.top) {
+  background-color: rgba(251, 251, 253, 0.82) !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.07);
 }
 
 .dark .VPNavBar:not(.home.top) {
@@ -72,24 +104,25 @@ html {
 }
 
 .bp-home-root .bp-hero-h1 {
-  font-size: clamp(1.9rem, 5.2vw, 4.35rem);
+  font-size: clamp(2rem, 5.2vw, 4.35rem);
   font-weight: 800;
-  line-height: 1.12;
-  letter-spacing: -0.03em;
+  line-height: 1.1;
+  letter-spacing: -0.032em;
+  text-wrap: balance;
   margin: 0;
 }
 
 .bp-home-root .bp-section-h2 {
   font-size: clamp(1.75rem, 3.2vw, 2.75rem);
   font-weight: 800;
-  line-height: 1.2;
-  letter-spacing: -0.025em;
+  line-height: 1.18;
+  letter-spacing: -0.028em;
   text-wrap: balance;
   margin: 0;
 }
 
 .bp-home-root .bp-card-h3 {
-  font-size: 1.18rem;
+  font-size: 1.16rem;
   font-weight: 700;
   line-height: 1.35;
   letter-spacing: -0.015em;
@@ -97,8 +130,8 @@ html {
 }
 
 .bp-home-root .bp-lead {
-  font-size: clamp(1rem, 1.35vw, 1.18rem);
-  line-height: 1.72;
+  font-size: clamp(1rem, 1.3vw, 1.16rem);
+  line-height: 1.7;
   color: var(--bp-text-muted);
 }
 
@@ -107,28 +140,26 @@ html {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  padding: 0.82rem 1.6rem;
+  padding: 0.82rem 1.65rem;
   border-radius: 9999px;
   font-size: 0.94rem;
   font-weight: 600;
   color: #ffffff !important;
   text-decoration: none !important;
-  background: linear-gradient(135deg, #0a84ff 0%, #2563eb 100%);
+  background: linear-gradient(135deg, #0071e3 0%, #0a84ff 100%);
   box-shadow:
-    0 12px 30px -10px rgba(10, 132, 255, 0.65),
-    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    0 12px 28px -10px rgba(0, 113, 227, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
   transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease,
-    filter 0.2s ease;
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s ease,
+    filter 0.22s ease;
 }
 
 .bp-home-root .bp-btn-primary:hover {
   transform: translateY(-2px);
-  filter: brightness(1.08);
-  box-shadow:
-    0 16px 36px -10px rgba(10, 132, 255, 0.8),
-    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  filter: brightness(1.06);
+  box-shadow: 0 16px 34px -10px rgba(0, 113, 227, 0.65);
 }
 
 .bp-home-root .bp-btn-secondary {
@@ -146,9 +177,8 @@ html {
   border: 1px solid var(--bp-border);
   backdrop-filter: blur(12px);
   transition:
-    transform 0.2s ease,
-    border-color 0.2s ease,
-    background-color 0.2s ease;
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.22s ease;
 }
 
 .bp-home-root .bp-btn-secondary:hover {
@@ -160,15 +190,17 @@ html {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.56rem 1.05rem;
+  padding: 0.54rem 1.05rem;
   border-radius: 9999px;
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
   border: 1px solid var(--bp-border);
   background: var(--bp-bg-card);
   color: var(--bp-text-muted);
-  transition: all 0.22s ease;
+  transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .bp-home-root .bp-tab-pill:hover {
@@ -177,16 +209,17 @@ html {
 }
 
 .bp-home-root .bp-tab-pill.is-active {
+  background: #1d1d1f;
+  color: #ffffff;
+  border-color: #1d1d1f;
+  box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.35);
+}
+
+.dark .bp-home-root .bp-tab-pill.is-active {
   background: #ffffff;
   color: #090d16;
   border-color: #ffffff;
   box-shadow: 0 8px 24px -8px rgba(10, 132, 255, 0.45);
-}
-
-html:not(.dark) .bp-home-root .bp-tab-pill.is-active {
-  background: #0a84ff;
-  color: #ffffff;
-  border-color: #0a84ff;
 }
 
 /* Glass Surface */
@@ -207,13 +240,17 @@ html:not(.dark) .bp-home-root .bp-tab-pill.is-active {
 .bp-card-interactive:hover {
   transform: translateY(-4px);
   border-color: var(--bp-border-hover);
-  box-shadow:
-    0 24px 60px -24px rgba(10, 132, 255, 0.24),
-    var(--bp-shadow-card);
 }
 
-/* Ambient Hero Backdrop */
+/* Ambient Hero Backdrop — Light sunlit pastel vs Dark aurora */
 .bp-hero-aurora {
+  background:
+    radial-gradient(62% 45% at 50% 0%, rgba(10, 132, 255, 0.14), transparent 72%),
+    radial-gradient(36% 32% at 84% 18%, rgba(48, 209, 88, 0.1), transparent 72%),
+    radial-gradient(38% 34% at 16% 22%, rgba(99, 102, 241, 0.1), transparent 72%);
+}
+
+.dark .bp-hero-aurora {
   background:
     radial-gradient(58% 42% at 50% 0%, rgba(10, 132, 255, 0.28), transparent 72%),
     radial-gradient(36% 32% at 82% 18%, rgba(48, 209, 88, 0.14), transparent 72%),
@@ -221,9 +258,39 @@ html:not(.dark) .bp-home-root .bp-tab-pill.is-active {
 }
 
 .bp-dot-grid {
-  background-image: radial-gradient(rgba(148, 163, 184, 0.16) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px);
   background-size: 28px 28px;
   mask-image: radial-gradient(ellipse 80% 58% at 50% 18%, #000 35%, transparent 100%);
+}
+
+.dark .bp-dot-grid {
+  background-image: radial-gradient(rgba(148, 163, 184, 0.16) 1px, transparent 1px);
+}
+
+/* Horizontal Scroll-Snap Carousel (Apple Gallery Style) */
+.bp-snap-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.bp-snap-track::-webkit-scrollbar {
+  display: none;
+}
+.bp-snap-slide {
+  flex: 0 0 100%;
+  width: 100%;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 /* Scroll Reveal Animations */
@@ -249,7 +316,7 @@ html:not(.dark) .bp-home-root .bp-tab-pill.is-active {
   }
 }
 
-/* Animated SVG flow dash & subtle floating */
+/* Animated SVG flow dash */
 @keyframes bp-dash-flow {
   to {
     stroke-dashoffset: -48;
@@ -273,24 +340,10 @@ html:not(.dark) .bp-home-root .bp-tab-pill.is-active {
 }
 
 .bp-bubble-enter {
-  animation: bp-bubble-pop 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: bp-bubble-pop 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-@keyframes bp-progress-bar {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
-.bp-carousel-progress {
-  transform-origin: left center;
-  animation: bp-progress-bar 7s linear infinite;
-}
-
-/* Authentic iOS iMessage Bubble Tails */
+/* Authentic Dual-Theme iOS 18 iMessage Bubble Tails */
 .imsg-tail-out {
   position: relative;
 }
@@ -311,7 +364,7 @@ html:not(.dark) .bp-home-root .bp-tab-pill.is-active {
   bottom: 0;
   width: 12px;
   height: 18px;
-  background: var(--imsg-canvas, #000000);
+  background: var(--imsg-canvas);
   border-bottom-left-radius: 10px;
   z-index: 1;
 }
@@ -326,7 +379,7 @@ html:not(.dark) .bp-home-root .bp-tab-pill.is-active {
   bottom: 0;
   width: 14px;
   height: 16px;
-  background: var(--imsg-in-bg, #262629);
+  background: var(--imsg-in-bg);
   border-bottom-right-radius: 12px 10px;
 }
 .imsg-tail-in::before {
@@ -336,7 +389,7 @@ html:not(.dark) .bp-home-root .bp-tab-pill.is-active {
   bottom: 0;
   width: 12px;
   height: 18px;
-  background: var(--imsg-canvas, #000000);
+  background: var(--imsg-canvas);
   border-bottom-right-radius: 10px;
   z-index: 1;
 }

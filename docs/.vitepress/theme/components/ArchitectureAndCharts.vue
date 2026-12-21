@@ -111,8 +111,10 @@ const hoveredSlice = ref<number | null>(null);
           </span>
         </div>
 
-        <div class="overflow-x-auto rounded-2xl border border-slate-200/70 bg-[#060a16] p-4 dark:border-white/8">
-          <svg viewBox="0 0 980 230" class="min-w-[740px] w-full">
+        <div
+          class="overflow-x-auto rounded-2xl border border-slate-200/80 bg-[#f8f9fc] p-4 dark:border-white/8 dark:bg-[#060a16]"
+        >
+          <svg viewBox="0 0 980 230" class="w-full min-w-[740px]">
             <!-- LAN boundary box -->
             <rect
               x="220"
@@ -120,11 +122,17 @@ const hoveredSlice = ref<number | null>(null);
               width="748"
               height="206"
               rx="20"
-              fill="rgba(10, 132, 255, 0.04)"
-              stroke="rgba(56, 189, 248, 0.25)"
+              class="fill-sky-500/[0.04] stroke-sky-500/35 dark:fill-sky-500/[0.05] dark:stroke-sky-400/30"
               stroke-dasharray="6 6"
             />
-            <text x="242" y="34" fill="#38bdf8" font-size="11" font-family="monospace" font-weight="700">
+            <text
+              x="242"
+              y="34"
+              class="fill-[#0071e3] dark:fill-sky-400"
+              font-size="11"
+              font-family="monospace"
+              font-weight="700"
+            >
               HOME LAN / PRIVATE NAS DOCKER NETWORK（100% 本地私有部署）
             </text>
 
@@ -141,51 +149,51 @@ const hoveredSlice = ref<number | null>(null);
 
             <!-- Node 1: Apple Family Devices -->
             <g transform="translate(14, 65)">
-              <rect width="168" height="100" rx="16" fill="#0f172a" stroke="#0a84ff" stroke-width="1.5" />
-              <text x="16" y="28" fill="#60a5fa" font-size="10" font-family="monospace" font-weight="700">FAMILY ENTRY</text>
-              <text x="16" y="52" fill="#ffffff" font-size="14" font-weight="700">iMessage 原生入口</text>
-              <text x="16" y="74" fill="#94a3b8" font-size="11">iPhone · iPad · Mac</text>
-              <text x="16" y="90" fill="#94a3b8" font-size="11">文字 / 语音 / 图片直达</text>
+              <rect width="168" height="100" rx="16" class="fill-white stroke-[#0071e3] dark:fill-[#0f172a]" stroke-width="1.5" />
+              <text x="16" y="28" fill="#0071e3" class="dark:fill-sky-400" font-size="10" font-family="monospace" font-weight="700">FAMILY ENTRY</text>
+              <text x="16" y="52" class="fill-slate-900 dark:fill-white" font-size="14" font-weight="700">iMessage 原生入口</text>
+              <text x="16" y="74" class="fill-slate-500 dark:fill-slate-400" font-size="11">iPhone · iPad · Mac</text>
+              <text x="16" y="90" class="fill-slate-500 dark:fill-slate-400" font-size="11">文字 / 语音 / 图片直达</text>
             </g>
 
             <!-- Node 2: BlueBubbles -->
             <g transform="translate(252, 70)">
-              <rect width="154" height="90" rx="16" fill="#111827" stroke="rgba(255,255,255,0.16)" />
-              <text x="16" y="27" fill="#38bdf8" font-size="10" font-family="monospace" font-weight="700">GATEWAY</text>
-              <text x="16" y="50" fill="#ffffff" font-size="13.5" font-weight="700">BlueBubbles</text>
-              <text x="16" y="71" fill="#94a3b8" font-size="11">Webhook + REST</text>
+              <rect width="154" height="90" rx="16" class="fill-white stroke-slate-300 dark:fill-[#111827] dark:stroke-white/15" />
+              <text x="16" y="27" fill="#0071e3" class="dark:fill-sky-400" font-size="10" font-family="monospace" font-weight="700">GATEWAY</text>
+              <text x="16" y="50" class="fill-slate-900 dark:fill-white" font-size="13.5" font-weight="700">BlueBubbles</text>
+              <text x="16" y="71" class="fill-slate-500 dark:fill-slate-400" font-size="11">Webhook + REST</text>
             </g>
 
             <!-- Node 3: BubblePilot Core -->
             <g transform="translate(466, 52)">
-              <rect width="208" height="126" rx="18" fill="#0d1b35" stroke="#38bdf8" stroke-width="1.6" />
-              <text x="16" y="26" fill="#38bdf8" font-size="10" font-family="monospace" font-weight="700">BUBBLEPILOT CORE</text>
-              <text x="16" y="49" fill="#ffffff" font-size="14.5" font-weight="800">编排 · 记忆 · 硬权限</text>
-              <rect x="16" y="62" width="176" height="22" rx="6" fill="rgba(16,185,129,0.14)" />
-              <text x="24" y="77" fill="#6ee7b7" font-size="10.5" font-weight="600">代码级三色权限裁剪 &amp; 403 复检</text>
-              <rect x="16" y="90" width="176" height="22" rx="6" fill="rgba(56,189,248,0.12)" />
-              <text x="24" y="105" fill="#bae6fd" font-size="10.5">PostgreSQL 归档 / 记忆 / 审计</text>
+              <rect width="208" height="126" rx="18" class="fill-white stroke-[#0071e3] dark:fill-[#0d1b35] dark:stroke-sky-400" stroke-width="1.6" />
+              <text x="16" y="26" fill="#0071e3" class="dark:fill-sky-400" font-size="10" font-family="monospace" font-weight="700">BUBBLEPILOT CORE</text>
+              <text x="16" y="49" class="fill-slate-900 dark:fill-white" font-size="14.5" font-weight="800">编排 · 记忆 · 硬权限</text>
+              <rect x="16" y="62" width="176" height="22" rx="6" class="fill-emerald-500/12" />
+              <text x="24" y="77" class="fill-emerald-700 dark:fill-emerald-300" font-size="10.5" font-weight="600">代码级三色权限裁剪 &amp; 403 复检</text>
+              <rect x="16" y="90" width="176" height="22" rx="6" class="fill-sky-500/12" />
+              <text x="24" y="105" class="fill-sky-700 dark:fill-sky-200" font-size="10.5">PostgreSQL 归档 / 记忆 / 审计</text>
             </g>
 
             <!-- Node 4A: MoviePilot + Jellyfin -->
             <g transform="translate(756, 46)">
-              <rect width="194" height="44" rx="12" fill="#1a1333" stroke="#8b5cf6" stroke-opacity="0.6" />
-              <text x="14" y="20" fill="#c4b5fd" font-size="11.5" font-weight="700">MoviePilot + Jellyfin</text>
-              <text x="14" y="35" fill="#94a3b8" font-size="10">私人影音库 · 查片 / 订阅 / 清盘</text>
+              <rect width="194" height="44" rx="12" class="fill-violet-50 stroke-violet-400/60 dark:fill-[#1a1333] dark:stroke-violet-500/60" />
+              <text x="14" y="20" class="fill-violet-700 dark:fill-violet-300" font-size="11.5" font-weight="700">MoviePilot + Jellyfin</text>
+              <text x="14" y="35" class="fill-slate-600 dark:fill-slate-400" font-size="10">私人影音库 · 查片 / 订阅 / 清盘</text>
             </g>
 
             <!-- Node 4B: Home Assistant -->
             <g transform="translate(756, 94)">
-              <rect width="194" height="44" rx="12" fill="#231a0d" stroke="#f59e0b" stroke-opacity="0.6" />
-              <text x="14" y="20" fill="#fcd34d" font-size="11.5" font-weight="700">Home Assistant</text>
-              <text x="14" y="35" fill="#94a3b8" font-size="10">智能家居 · 实体黑名单硬隔离</text>
+              <rect width="194" height="44" rx="12" class="fill-amber-50 stroke-amber-400/60 dark:fill-[#231a0d] dark:stroke-amber-500/60" />
+              <text x="14" y="20" class="fill-amber-700 dark:fill-amber-300" font-size="11.5" font-weight="700">Home Assistant</text>
+              <text x="14" y="35" class="fill-slate-600 dark:fill-slate-400" font-size="10">智能家居 · 实体黑名单硬隔离</text>
             </g>
 
             <!-- Node 4C: Sandbox + ParrotBox -->
             <g transform="translate(756, 142)">
-              <rect width="194" height="44" rx="12" fill="#0d231d" stroke="#10b981" stroke-opacity="0.6" />
-              <text x="14" y="20" fill="#6ee7b7" font-size="11.5" font-weight="700">OpenSandbox &amp; ParrotBox</text>
-              <text x="14" y="35" fill="#94a3b8" font-size="10">隔离 Python 沙箱 · 电台语音分享页</text>
+              <rect width="194" height="44" rx="12" class="fill-emerald-50 stroke-emerald-400/60 dark:fill-[#0d231d] dark:stroke-emerald-500/60" />
+              <text x="14" y="20" class="fill-emerald-700 dark:fill-emerald-300" font-size="11.5" font-weight="700">OpenSandbox &amp; ParrotBox</text>
+              <text x="14" y="35" class="fill-slate-600 dark:fill-slate-400" font-size="10">隔离 Python 沙箱 · 电台语音分享页</text>
             </g>
           </svg>
         </div>

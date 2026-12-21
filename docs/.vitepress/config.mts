@@ -10,12 +10,12 @@ export default defineConfig({
   description:
     "把真正属于全家的私人 AI 装进 iMessage——自托管、简单易用、直连智能家居与私人影音库、代码级硬权限护航。",
   base,
-  appearance: "dark",
+  appearance: { initialValue: "light" },
   cleanUrls: true,
   lastUpdated: true,
   head: [
     ["link", { rel: "icon", type: "image/png", href: `${base}bubblepilot-icon.png` }],
-    ["meta", { name: "theme-color", content: "#040712" }],
+    ["meta", { name: "theme-color", content: "#fbfbfd" }],
     ["meta", { property: "og:type", content: "website" }],
     ["meta", { property: "og:title", content: "BubblePilot — 把属于全家的私人 AI，装进 iMessage" }],
     [

@@ -10,7 +10,6 @@ import {
   Film,
   Home,
   Mic,
-  Pause,
   Play,
   Plus,
   Radio,
@@ -335,8 +334,8 @@ const scenarios: ScenarioItem[] = [
 ];
 
 const activeIndex = ref(0);
-const paused = ref(false);
-let timer: ReturnType<typeof setInterval> | null = null;
+const storyRefs = ref<HTMLElement[]>([]);
+const mobileTrackRef = ref<HTMLElement | null>(null);
 
 const activeScenario = computed(
   () => scenarios[activeIndex.value] ?? scenarios[0]!,
@@ -350,143 +349,198 @@ const iconMap = {
   brain: Brain,
 } as const;
 
-function go(idx: number) {
-  activeIndex.value = (idx + scenarios.length) % scenarios.length;
-  restartTimer();
+function selectScene(idx: number, scrollIntoView = false) {
+  const clamped = (idx + scenarios.length) % scenarios.length;
+  activeIndex.value = clamped;
+
+  // On mobile: smoothly snap the horizontal story deck (ZERO vertical jump!)
+  if (mobileTrackRef.value && window.innerWidth < 1024) {
+    mobileTrackRef.value.scrollTo({
+      left: clamped * mobileTrackRef.value.clientWidth,
+      behavior: "smooth",
+    });
+    return;
+  }
+
+  // On desktop: optionally scroll smoothly to the matching scrollytelling chapter
+  if (scrollIntoView) {
+    const target = storyRefs.value[clamped];
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
 }
 
-function restartTimer() {
-  if (timer) clearInterval(timer);
-  timer = setInterval(() => {
-    if (!paused.value) {
-      activeIndex.value = (activeIndex.value + 1) % scenarios.length;
+let mobileRaf = 0;
+function handleMobileTrackScroll() {
+  if (mobileRaf) return;
+  mobileRaf = requestAnimationFrame(() => {
+    mobileRaf = 0;
+    const el = mobileTrackRef.value;
+    if (!el || el.clientWidth === 0) return;
+    const idx = Math.round(el.scrollLeft / el.clientWidth);
+    if (idx >= 0 && idx < scenarios.length && idx !== activeIndex.value) {
+      activeIndex.value = idx;
     }
-  }, 8500);
+  });
+}
+
+let storyObserver: IntersectionObserver | null = null;
+let scrollSceneRaf = 0;
+
+function syncClosestSceneOnDesktop() {
+  if (window.innerWidth < 1024) return;
+  const centerY = window.innerHeight * 0.45;
+  let bestIdx = activeIndex.value;
+  let bestDist = Number.POSITIVE_INFINITY;
+  storyRefs.value.forEach((el, idx) => {
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    if (rect.bottom < 0 || rect.top > window.innerHeight) return;
+    const mid = rect.top + rect.height / 2;
+    const dist = Math.abs(mid - centerY);
+    if (dist < bestDist) {
+      bestDist = dist;
+      bestIdx = idx;
+    }
+  });
+  if (bestIdx !== activeIndex.value) {
+    activeIndex.value = bestIdx;
+  }
+}
+
+function handleWindowScrollForScenes() {
+  if (scrollSceneRaf) return;
+  scrollSceneRaf = requestAnimationFrame(() => {
+    scrollSceneRaf = 0;
+    syncClosestSceneOnDesktop();
+  });
 }
 
 onMounted(() => {
-  restartTimer();
+  window.addEventListener("scroll", handleWindowScrollForScenes, { passive: true });
+  if (typeof IntersectionObserver !== "undefined") {
+    storyObserver = new IntersectionObserver(
+      () => {
+        syncClosestSceneOnDesktop();
+      },
+      {
+        rootMargin: "-35% 0px -35% 0px",
+        threshold: 0.05,
+      },
+    );
+
+    for (const el of storyRefs.value) {
+      if (el) storyObserver.observe(el);
+    }
+  }
 });
 
 onBeforeUnmount(() => {
-  if (timer) clearInterval(timer);
+  storyObserver?.disconnect();
+  window.removeEventListener("scroll", handleWindowScrollForScenes);
+  if (mobileRaf) cancelAnimationFrame(mobileRaf);
+  if (scrollSceneRaf) cancelAnimationFrame(scrollSceneRaf);
 });
 </script>
 
 <template>
-  <div
-    class="space-y-8"
-    @mouseenter="paused = true"
-    @mouseleave="paused = false"
-  >
-    <!-- Scenario Selector Tabs + Carousel Controls -->
-    <div class="flex flex-wrap items-center justify-center gap-2.5">
+  <div class="space-y-8">
+    <!-- Single-row Scrollable Pill Navigation (No uneven wrapping on iPhone) -->
+    <div
+      class="no-scrollbar flex items-center justify-start gap-2 overflow-x-auto pb-1 lg:justify-center"
+    >
       <button
         v-for="(item, idx) in scenarios"
         :key="item.id"
         type="button"
         class="bp-tab-pill"
         :class="{ 'is-active': idx === activeIndex }"
-        @click="go(idx)"
+        @click="selectScene(idx, true)"
       >
         <component :is="iconMap[item.icon]" class="h-4 w-4" />
         <span>{{ item.label }}</span>
       </button>
-
-      <div class="ml-1 inline-flex items-center gap-1.5">
-        <button
-          type="button"
-          class="bp-tab-pill !px-2.5"
-          aria-label="上一个场景"
-          @click="go(activeIndex - 1)"
-        >
-          <ChevronLeft class="h-4 w-4" />
-        </button>
-        <button
-          type="button"
-          class="bp-tab-pill !px-2.5"
-          :aria-label="paused ? '自动轮播' : '暂停轮播'"
-          @click="paused = !paused"
-        >
-          <Play v-if="paused" class="h-3.5 w-3.5" />
-          <Pause v-else class="h-3.5 w-3.5" />
-        </button>
-        <button
-          type="button"
-          class="bp-tab-pill !px-2.5"
-          aria-label="下一个场景"
-          @click="go(activeIndex + 1)"
-        >
-          <ChevronRight class="h-4 w-4" />
-        </button>
-      </div>
     </div>
 
-    <!-- Main Split Stage: Authentic Titanium iPhone iMessage + Execution Panel -->
-    <div class="grid items-center gap-8 lg:grid-cols-12">
-      <!-- LEFT: Authentic iPhone 16 Pro iOS 18 iMessage Mockup -->
-      <div class="flex justify-center lg:col-span-6">
+    <!-- ============================================================
+         APPLE STICKY SCROLLYTELLING STAGE
+         Desktop: Sticky Pinned iPhone (left) + Vertical Scroll Chapters (right)
+         Mobile:  Fixed-Height iPhone + Horizontal Scroll-Snap Deck (Zero Jump!)
+         ============================================================ -->
+    <div class="grid items-start gap-8 lg:grid-cols-12 lg:gap-10">
+      <!-- LEFT: Pinned Sticky Titanium iPhone 16 Pro (Light & Dark iOS 18 iMessage!) -->
+      <div class="flex justify-center lg:sticky lg:top-24 lg:col-span-5">
         <div
-          class="relative w-full max-w-[392px] rounded-[50px] bg-gradient-to-b from-slate-600 via-slate-800 to-slate-700 p-[3px] shadow-[0_32px_90px_-18px_rgba(0,0,0,0.85)]"
+          class="relative w-full max-w-[382px] rounded-[50px] bg-gradient-to-b from-slate-300 via-slate-400 to-slate-300 p-[3px] shadow-[0_32px_80px_-20px_rgba(15,23,42,0.22)] dark:from-slate-600 dark:via-slate-800 dark:to-slate-700 dark:shadow-[0_32px_90px_-18px_rgba(0,0,0,0.85)]"
         >
-          <!-- Side Hardware Buttons (subtle realism) -->
-          <span class="absolute top-28 -left-[3px] h-10 w-[3px] rounded-l bg-slate-500/80" />
-          <span class="absolute top-44 -left-[3px] h-10 w-[3px] rounded-l bg-slate-500/80" />
-          <span class="absolute top-36 -right-[3px] h-14 w-[3px] rounded-r bg-slate-500/80" />
+          <!-- Hardware Side Buttons -->
+          <span
+            class="absolute top-28 -left-[3px] h-10 w-[3px] rounded-l bg-slate-400/80 dark:bg-slate-500/80"
+          />
+          <span
+            class="absolute top-44 -left-[3px] h-10 w-[3px] rounded-l bg-slate-400/80 dark:bg-slate-500/80"
+          />
+          <span
+            class="absolute top-36 -right-[3px] h-14 w-[3px] rounded-r bg-slate-400/80 dark:bg-slate-500/80"
+          />
 
-          <!-- Inner Black Bezel -->
-          <div
-            class="relative overflow-hidden rounded-[47px] bg-black p-[10px]"
-            style="--imsg-canvas: #000000; --imsg-in-bg: #262629"
-          >
-            <!-- iOS Screen -->
-            <div class="flex h-[680px] flex-col overflow-hidden rounded-[38px] bg-black text-white">
+          <!-- Inner Display Bezel -->
+          <div class="relative overflow-hidden rounded-[47px] bg-[#141416] p-[9px]">
+            <!-- iOS 18 Adaptive Screen (Light White in Day / Pure Black in Night) -->
+            <div
+              class="flex h-[600px] flex-col overflow-hidden rounded-[38px] bg-[var(--imsg-canvas)] text-[var(--imsg-in-text)] transition-colors duration-300 sm:h-[660px]"
+            >
               <!-- iOS Status Bar + Dynamic Island -->
-              <div class="relative flex items-center justify-between bg-[#141416]/90 px-6 pt-3 pb-2 text-[12px] font-semibold">
+              <div
+                class="relative flex items-center justify-between bg-[var(--imsg-chrome)] px-6 pt-3 pb-2 text-[12px] font-semibold backdrop-blur-xl"
+              >
                 <span>9:41</span>
-                <!-- Dynamic Island -->
                 <div
-                  class="absolute top-2.5 left-1/2 flex h-[24px] w-[96px] -translate-x-1/2 items-center justify-end rounded-full bg-black px-2.5 ring-1 ring-white/10"
+                  class="absolute top-2.5 left-1/2 flex h-[24px] w-[96px] -translate-x-1/2 items-center justify-end rounded-full bg-black px-2.5 ring-1 ring-black/20 dark:ring-white/10"
                 >
                   <span class="h-2.5 w-2.5 rounded-full bg-slate-900 ring-1 ring-sky-500/30" />
                 </div>
-                <div class="flex items-center gap-1.5 text-white">
+                <div class="flex items-center gap-1.5">
                   <span class="text-[10px] font-bold tracking-tight">5G</span>
                   <Wifi class="h-3.5 w-3.5" />
-                  <span class="inline-flex h-[11px] w-[22px] items-center rounded-[3px] border border-white/60 p-[1.5px]">
-                    <span class="h-full w-[82%] rounded-[1.5px] bg-emerald-400" />
+                  <span
+                    class="inline-flex h-[11px] w-[22px] items-center rounded-[3px] border border-current/50 p-[1.5px]"
+                  >
+                    <span class="h-full w-[82%] rounded-[1.5px] bg-emerald-500" />
                   </span>
                 </div>
               </div>
 
-              <!-- iMessage Navigation Header -->
+              <!-- iMessage Group Nav Header -->
               <div
-                class="flex items-center justify-between border-b border-white/10 bg-[#141416]/90 px-3 pt-1 pb-2.5 backdrop-blur-xl"
+                class="flex items-center justify-between border-b border-[var(--imsg-border)] bg-[var(--imsg-chrome)] px-3 pt-1 pb-2.5 backdrop-blur-xl"
               >
                 <div class="flex items-center gap-0.5 text-[#0A84FF]">
                   <ChevronLeft class="h-6 w-6" />
-                  <span class="rounded-full bg-[#0A84FF] px-1.5 py-0.5 text-[10px] font-bold text-white">
+                  <span
+                    class="rounded-full bg-[#0A84FF] px-1.5 py-0.5 text-[10px] font-bold text-white"
+                  >
                     3
                   </span>
                 </div>
 
-                <!-- Center Group Avatars & Name -->
                 <div class="flex flex-col items-center">
                   <div class="flex -space-x-2">
                     <div
                       v-for="av in activeScenario.avatars"
                       :key="av.label"
-                      class="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br text-[11px] font-bold text-white ring-2 ring-[#141416]"
+                      class="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br text-[11px] font-bold text-white ring-2 ring-[var(--imsg-canvas)]"
                       :class="av.bg"
                     >
                       {{ av.label }}
                     </div>
                   </div>
-                  <div class="mt-1 flex items-center gap-0.5 text-[12px] font-semibold text-white">
+                  <div class="mt-1 flex items-center gap-0.5 text-[12px] font-semibold">
                     <span>{{ activeScenario.groupName }}</span>
-                    <ChevronRight class="h-3 w-3 text-slate-400" />
+                    <ChevronRight class="h-3 w-3 opacity-50" />
                   </div>
-                  <div class="text-[10px] text-slate-400">
+                  <div class="text-[10px] text-[var(--imsg-muted)]">
                     {{ activeScenario.memberCount }} · iMessage
                   </div>
                 </div>
@@ -496,7 +550,7 @@ onBeforeUnmount(() => {
                 </div>
               </div>
 
-              <!-- Scrollable iMessage Thread -->
+              <!-- iMessage Conversation Thread (Fixed Height Container, Smooth Pop-in) -->
               <div
                 :key="activeScenario.id"
                 class="flex-1 space-y-2 overflow-y-auto px-3.5 py-3 text-[12.5px] leading-[1.45]"
@@ -505,19 +559,18 @@ onBeforeUnmount(() => {
                   v-for="(msg, idx) in activeScenario.bubbles"
                   :key="`${activeScenario.id}-${idx}`"
                 >
-                  <!-- Centered iOS Timestamp Divider -->
                   <div
                     v-if="msg.timeDivider"
-                    class="py-1 text-center text-[10.5px] font-medium text-slate-400"
+                    class="py-1 text-center text-[10.5px] font-medium text-[var(--imsg-muted)]"
                   >
                     {{ msg.timeDivider }}
                   </div>
 
-                  <!-- Outgoing Blue iMessage Bubble -->
+                  <!-- Outgoing Apple iMessage Blue Bubble -->
                   <div
                     v-if="msg.role === 'me'"
                     class="bp-bubble-enter flex flex-col items-end"
-                    :style="{ animationDelay: `${idx * 90}ms` }"
+                    :style="{ animationDelay: `${idx * 75}ms` }"
                   >
                     <div
                       class="imsg-tail-out max-w-[82%] rounded-[20px] bg-[#0A84FF] px-3.5 py-2 text-white whitespace-pre-line"
@@ -526,7 +579,7 @@ onBeforeUnmount(() => {
                     </div>
                     <span
                       v-if="msg.delivered"
-                      class="mt-1 pr-1 text-[10px] font-medium text-slate-400"
+                      class="mt-1 pr-1 text-[10px] font-medium text-[var(--imsg-muted)]"
                     >
                       已送达
                     </span>
@@ -536,124 +589,124 @@ onBeforeUnmount(() => {
                   <div
                     v-else
                     class="bp-bubble-enter flex items-end gap-2"
-                    :style="{ animationDelay: `${idx * 90}ms` }"
+                    :style="{ animationDelay: `${idx * 75}ms` }"
                   >
-                    <!-- Small Group Avatar -->
                     <img
                       v-if="msg.role === 'bot'"
                       :src="withBase('/bubblepilot-icon.png')"
                       alt="Bot"
-                      class="h-6 w-6 shrink-0 rounded-full object-cover ring-1 ring-white/15"
+                      class="h-6 w-6 shrink-0 rounded-full object-cover ring-1 ring-black/10 dark:ring-white/15"
                     />
                     <div
                       v-else
                       class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white"
-                      :class="msg.avatarBg || 'bg-slate-600'"
+                      :class="msg.avatarBg || 'bg-slate-500'"
                     >
                       {{ msg.avatarText || msg.sender.slice(0, 1) }}
                     </div>
 
                     <div class="flex max-w-[82%] flex-col items-start">
-                      <span class="mb-0.5 pl-2.5 text-[10.5px] text-slate-400">
+                      <span class="mb-0.5 pl-2.5 text-[10.5px] text-[var(--imsg-muted)]">
                         {{ msg.sender }}
                       </span>
 
                       <!-- Voice Message Bubble -->
                       <div v-if="msg.voice" class="w-full space-y-1.5">
                         <div
-                          class="imsg-tail-in flex items-center gap-2.5 rounded-[20px] bg-[#262629] px-3 py-2 text-white"
+                          class="imsg-tail-in flex items-center gap-2.5 rounded-[20px] bg-[var(--imsg-in-bg)] px-3 py-2 text-[var(--imsg-in-text)]"
                         >
                           <span
                             class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#0A84FF]"
                           >
                             <Play class="h-3 w-3 fill-white text-white" />
                           </span>
-                          <!-- Authentic iOS Voice Waveform -->
                           <div class="flex flex-1 items-center gap-[2.5px]">
                             <span
                               v-for="(h, bi) in [6, 12, 16, 9, 18, 14, 8, 15, 19, 11, 7, 14, 17, 10, 6, 13, 9, 5]"
                               :key="bi"
-                              class="w-[2.5px] rounded-full bg-white/80"
+                              class="w-[2.5px] rounded-full bg-current opacity-65"
                               :style="{ height: `${h}px` }"
                             />
                           </div>
-                          <span class="font-mono text-[11px] text-slate-300">
+                          <span class="font-mono text-[11px] opacity-75">
                             {{ msg.voice.duration }}
                           </span>
                         </div>
                         <div
-                          class="rounded-2xl border border-white/8 bg-white/[0.04] px-3 py-1.5 text-[11.5px] text-slate-300"
+                          class="rounded-2xl border border-[var(--imsg-border)] bg-slate-100/80 px-3 py-1.5 text-[11.5px] text-slate-700 dark:bg-white/[0.04] dark:text-slate-300"
                         >
-                          <span class="mr-1 inline-flex items-center gap-0.5 text-[10px] font-semibold text-sky-400">
+                          <span
+                            class="mr-1 inline-flex items-center gap-0.5 text-[10px] font-semibold text-[#0071e3] dark:text-sky-400"
+                          >
                             <Mic class="h-2.5 w-2.5" />语音转写：
                           </span>
                           “{{ msg.voice.transcript }}”
                         </div>
                       </div>
 
-                      <!-- Photo Attachment Bubble (Elevation Chart Mock) -->
+                      <!-- Photo Elevation Chart Bubble -->
                       <div
                         v-else-if="msg.photoChart"
-                        class="overflow-hidden rounded-2xl border border-white/10 bg-[#181c28]"
+                        class="overflow-hidden rounded-2xl border border-[var(--imsg-border)] bg-slate-100 dark:bg-[#181c28]"
                       >
                         <div class="p-2.5">
                           <svg viewBox="0 0 200 72" class="h-20 w-48">
                             <defs>
-                              <linearGradient id="imsgElev" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0%" stop-color="#30d158" stop-opacity="0.55" />
-                                <stop offset="100%" stop-color="#30d158" stop-opacity="0.05" />
+                              <linearGradient id="imsgElevAdaptive" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#10b981" stop-opacity="0.45" />
+                                <stop offset="100%" stop-color="#10b981" stop-opacity="0.05" />
                               </linearGradient>
                             </defs>
                             <path
                               d="M0,62 C25,58 45,42 75,38 C105,34 125,14 150,16 C175,18 188,46 200,56 L200,72 L0,72 Z"
-                              fill="url(#imsgElev)"
+                              fill="url(#imsgElevAdaptive)"
                             />
                             <path
                               d="M0,62 C25,58 45,42 75,38 C105,34 125,14 150,16 C175,18 188,46 200,56"
                               fill="none"
-                              stroke="#30d158"
+                              stroke="#10b981"
                               stroke-width="2"
                             />
                           </svg>
                         </div>
-                        <div class="bg-black/40 px-3 py-1.5 text-[11px] text-slate-300">
+                        <div
+                          class="bg-slate-200/70 px-3 py-1.5 text-[11px] text-slate-700 dark:bg-black/40 dark:text-slate-300"
+                        >
                           {{ msg.photoChart.caption }}
                         </div>
                       </div>
 
-                      <!-- Standard Text + Optional Rich Link Preview Card -->
+                      <!-- Standard Text + Optional Rich Link Card -->
                       <div
                         v-else
-                        class="imsg-tail-in rounded-[20px] bg-[#262629] px-3.5 py-2 text-[#f2f2f7] whitespace-pre-line"
+                        class="imsg-tail-in rounded-[20px] bg-[var(--imsg-in-bg)] px-3.5 py-2 text-[var(--imsg-in-text)] whitespace-pre-line"
                       >
                         {{ msg.text }}
 
                         <div
                           v-if="msg.linkCard"
-                          class="mt-2.5 overflow-hidden rounded-2xl border border-white/10 bg-[#1c1c1e]"
+                          class="mt-2.5 overflow-hidden rounded-2xl border border-[var(--imsg-border)] bg-white shadow-xs dark:bg-[#1c1c1e]"
                         >
                           <div
-                            class="flex items-center justify-between bg-gradient-to-r from-[#0a84ff]/35 via-indigo-500/35 to-emerald-500/30 px-3 py-2.5"
+                            class="flex items-center justify-between bg-gradient-to-r from-[#0071e3] via-indigo-500 to-emerald-500 px-3 py-2 text-white"
                           >
                             <div class="flex items-center gap-2">
                               <span
-                                class="flex h-7 w-7 items-center justify-center rounded-full bg-white/15 backdrop-blur"
+                                class="flex h-6 w-6 items-center justify-center rounded-full bg-white/20 backdrop-blur"
                               >
-                                <Play class="h-3.5 w-3.5 fill-white text-white" />
+                                <Play class="h-3 w-3 fill-white text-white" />
                               </span>
-                              <span class="text-[11px] font-semibold text-white">
-                                电台语音播报
-                              </span>
+                              <span class="text-[11px] font-semibold">电台语音播报</span>
                             </div>
-                            <span class="rounded bg-black/40 px-1.5 py-0.5 font-mono text-[10px] text-white">
+                            <span class="rounded bg-black/25 px-1.5 py-0.5 font-mono text-[10px]">
                               {{ msg.linkCard.duration }}
                             </span>
                           </div>
                           <div class="px-3 py-2">
-                            <div class="text-[12px] font-semibold text-white">
+                            <div class="text-[12px] font-semibold text-slate-900 dark:text-white">
                               {{ msg.linkCard.title }}
                             </div>
-                            <div class="mt-0.5 text-[10.5px] text-slate-400">
+                            <div class="mt-0.5 text-[10.5px] text-slate-500 dark:text-slate-400">
                               {{ msg.linkCard.subtitle }} · {{ msg.linkCard.domain }}
                             </div>
                           </div>
@@ -664,111 +717,168 @@ onBeforeUnmount(() => {
                 </template>
               </div>
 
-              <!-- Authentic iOS Bottom Composer Bar -->
-              <div class="border-t border-white/10 bg-[#141416]/90 px-3 pt-2.5 pb-2">
+              <!-- iOS Bottom Composer Bar -->
+              <div
+                class="border-t border-[var(--imsg-border)] bg-[var(--imsg-chrome)] px-3 pt-2.5 pb-2 backdrop-blur-xl"
+              >
                 <div class="flex items-center gap-2">
                   <span
-                    class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#2c2c2e] text-slate-300"
+                    class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-200 text-slate-600 dark:bg-[#2c2c2e] dark:text-slate-300"
                   >
                     <Plus class="h-4 w-4" />
                   </span>
                   <div
-                    class="flex flex-1 items-center justify-between rounded-full border border-white/15 bg-black/60 px-3.5 py-1.5 text-[12px] text-slate-500"
+                    class="flex flex-1 items-center justify-between rounded-full border border-[var(--imsg-border)] bg-[var(--imsg-canvas)] px-3.5 py-1.5 text-[12px] text-[var(--imsg-muted)]"
                   >
                     <span>iMessage 信息</span>
-                    <Mic class="h-3.5 w-3.5 text-slate-400" />
+                    <Mic class="h-3.5 w-3.5 opacity-70" />
                   </div>
                 </div>
-                <!-- Home Indicator -->
-                <div class="mx-auto mt-2.5 h-1 w-28 rounded-full bg-white/75" />
+                <div
+                  class="mx-auto mt-2.5 h-1 w-28 rounded-full bg-slate-900/75 dark:bg-white/75"
+                />
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- RIGHT: Scenario Story + Live Execution Trace -->
-      <div class="space-y-5 lg:col-span-6">
-        <div class="bp-card rounded-3xl p-6 sm:p-7">
+      <!-- RIGHT (DESKTOP): Apple Vertical Scrollytelling Chapters -->
+      <div class="hidden space-y-6 lg:col-span-7 lg:block">
+        <div
+          v-for="(item, idx) in scenarios"
+          :key="item.id"
+          :ref="(el) => { if (el) storyRefs[idx] = el as HTMLElement; }"
+          :data-scene-idx="idx"
+          class="bp-card cursor-pointer rounded-3xl p-6 transition-all duration-300 sm:p-7"
+          :class="
+            idx === activeIndex
+              ? 'border-[#0071e3]/50 opacity-100 ring-1 ring-[#0071e3]/25 dark:border-sky-400/50 dark:ring-sky-400/20'
+              : 'opacity-50 hover:opacity-80'
+          "
+          @click="selectScene(idx, false)"
+        >
           <div class="flex items-center justify-between gap-3">
             <span
-              class="inline-flex items-center gap-1.5 rounded-full bg-sky-500/12 px-3 py-1 text-xs font-semibold text-sky-600 dark:text-sky-300"
+              class="inline-flex items-center gap-1.5 rounded-full bg-sky-500/12 px-3 py-1 text-xs font-semibold text-[#0071e3] dark:text-sky-300"
             >
-              <component :is="iconMap[activeScenario.icon]" class="h-3.5 w-3.5" />
-              <span>场景 0{{ activeIndex + 1 }} / 0{{ scenarios.length }}</span>
+              <component :is="iconMap[item.icon]" class="h-3.5 w-3.5" />
+              <span>场景 0{{ idx + 1 }} / 0{{ scenarios.length }}</span>
             </span>
             <span class="font-mono text-xs text-slate-500 dark:text-slate-400">
-              {{ activeScenario.groupName }}
+              {{ item.groupName }}
             </span>
           </div>
 
-          <h3 class="bp-card-h3 mt-4 !text-2xl text-slate-900 dark:text-white">
-            {{ activeScenario.headline }}
+          <h3 class="bp-card-h3 mt-4 !text-xl text-slate-900 dark:text-white">
+            {{ item.headline }}
           </h3>
-          <p class="mt-3 text-sm leading-relaxed text-slate-600 sm:text-[15px] dark:text-slate-300">
-            {{ activeScenario.summary }}
+          <p class="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            {{ item.summary }}
           </p>
 
-          <!-- Execution Trace Cards -->
-          <div class="mt-6 space-y-3">
+          <div class="mt-5 grid gap-3 sm:grid-cols-2">
             <div
-              class="flex items-center gap-2 text-xs font-semibold tracking-wider text-slate-500 uppercase dark:text-slate-400"
-            >
-              <Terminal class="h-3.5 w-3.5" />
-              <span>后台执行链路与代码级安全护栏</span>
-            </div>
-
-            <div
-              v-for="(trace, i) in activeScenario.traces"
-              :key="i"
-              class="rounded-2xl border border-slate-200/80 bg-white/70 p-4 dark:border-white/10 dark:bg-white/[0.03]"
+              v-for="(trace, ti) in item.traces"
+              :key="ti"
+              class="rounded-2xl border border-slate-200/80 bg-[#f8f9fc] p-3.5 dark:border-white/10 dark:bg-white/[0.03]"
             >
               <div class="flex items-center justify-between gap-2">
                 <span class="text-xs font-bold text-slate-900 dark:text-white">
                   {{ trace.plugin }}
                 </span>
                 <span
-                  class="rounded-md bg-emerald-500/12 px-2 py-0.5 font-mono text-[11px] font-semibold text-emerald-600 dark:text-emerald-300"
+                  class="rounded-md bg-emerald-500/12 px-2 py-0.5 font-mono text-[10.5px] font-semibold text-emerald-700 dark:text-emerald-300"
                 >
                   {{ trace.latency }}
                 </span>
               </div>
-              <div class="mt-1.5 font-mono text-xs text-sky-700 dark:text-sky-300">
+              <div class="mt-1 font-mono text-[11px] text-[#0071e3] dark:text-sky-300">
                 {{ trace.action }}
               </div>
-              <div
-                class="mt-2 flex items-start gap-1.5 text-xs text-slate-600 dark:text-slate-400"
-              >
+              <div class="mt-1.5 flex items-start gap-1.5 text-[11.5px] text-slate-600 dark:text-slate-400">
                 <ShieldCheck class="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" />
                 <span>{{ trace.guardrail }}</span>
               </div>
             </div>
           </div>
+
+          <div class="mt-4 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <CheckCircle2 class="h-3.5 w-3.5 shrink-0 text-[#0071e3] dark:text-sky-400" />
+            <span>{{ item.privacyNote }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- MOBILE (< lg): Uniform Fixed-Height Horizontal Swipe Snap Deck (ZERO Jump on iPhone!) -->
+      <div class="lg:hidden">
+        <div
+          ref="mobileTrackRef"
+          class="bp-snap-track rounded-3xl"
+          @scroll="handleMobileTrackScroll"
+        >
+          <div
+            v-for="(item, idx) in scenarios"
+            :key="item.id"
+            class="bp-snap-slide px-0.5"
+          >
+            <div class="bp-card flex h-[310px] flex-col justify-between overflow-y-auto rounded-3xl p-5">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <span
+                    class="inline-flex items-center gap-1.5 rounded-full bg-sky-500/12 px-2.5 py-0.5 text-xs font-semibold text-[#0071e3] dark:text-sky-300"
+                  >
+                    <component :is="iconMap[item.icon]" class="h-3.5 w-3.5" />
+                    <span>0{{ idx + 1 }} / 0{{ scenarios.length }}</span>
+                  </span>
+                  <span class="text-[11px] text-slate-400">左右滑动切换场景</span>
+                </div>
+                <h3 class="bp-card-h3 mt-3 text-slate-900 dark:text-white">
+                  {{ item.headline }}
+                </h3>
+                <p class="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                  {{ item.summary }}
+                </p>
+              </div>
+
+              <div class="mt-3 space-y-2">
+                <div
+                  class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400"
+                >
+                  <Terminal class="h-3 w-3" />
+                  <span>{{ item.traces[0]?.plugin }} · {{ item.traces[0]?.latency }}</span>
+                </div>
+                <div
+                  class="rounded-xl border border-slate-200/80 bg-[#f8f9fc] px-3 py-2 text-[11px] text-slate-600 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300"
+                >
+                  <div class="font-mono text-[#0071e3] dark:text-sky-300">
+                    {{ item.traces[0]?.action }}
+                  </div>
+                  <div class="mt-1 flex items-center gap-1">
+                    <ShieldCheck class="h-3 w-3 shrink-0 text-emerald-500" />
+                    <span>{{ item.traces[0]?.guardrail }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <!-- Privacy / Step Dots Footer -->
-        <div
-          class="bp-card flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-3 text-xs text-slate-600 dark:text-slate-400"
-        >
-          <span class="inline-flex items-center gap-2">
-            <CheckCircle2 class="h-4 w-4 shrink-0 text-sky-500" />
-            <span>{{ activeScenario.privacyNote }}</span>
-          </span>
-          <div class="flex items-center gap-1.5">
-            <button
-              v-for="(s, idx) in scenarios"
-              :key="s.id"
-              type="button"
-              class="h-2 cursor-pointer rounded-full transition-all"
-              :class="
-                idx === activeIndex
-                  ? 'w-6 bg-[#0A84FF]'
-                  : 'w-2 bg-slate-400/40 hover:bg-slate-400/70'
-              "
-              :aria-label="s.label"
-              @click="go(idx)"
-            />
-          </div>
+        <!-- Mobile Swipe Dot Bar -->
+        <div class="mt-4 flex items-center justify-center gap-2">
+          <button
+            v-for="(s, idx) in scenarios"
+            :key="s.id"
+            type="button"
+            class="h-2 cursor-pointer rounded-full transition-all"
+            :class="
+              idx === activeIndex
+                ? 'w-6 bg-[#0071e3] dark:bg-sky-400'
+                : 'w-2 bg-slate-300 dark:bg-white/20'
+            "
+            :aria-label="s.label"
+            @click="selectScene(idx, false)"
+          />
         </div>
       </div>
     </div>
