@@ -10,6 +10,7 @@ export interface Scenario {
     from: "我" | "小泡" | "妈妈" | "阿哲" | "林晓";
     time?: string;
     text: string;
+    duration?: string;
     attachment?: "voice" | "route" | "radio";
   }[];
   steps: [string, string][];
@@ -27,17 +28,17 @@ export const scenarios: Scenario[] = [
     tab: "影音",
     color: "#236ae8",
     group: "幸福小窝",
-    headline: "发条语音，订好周末的电影",
-    summary: "家人只要说出片名，小泡就能查片库。还没入库的电影，确认后再加入订阅。",
+    headline: "忘了片名，记得谁推荐过",
+    summary: "妈妈只记得上周有人推荐过一部在海岛拍的电影。小泡先找回群里的原话，再查家里的片库。",
     bubbles: [
-      { from: "妈妈", time: "今天 19:42", attachment: "voice", text: "周末想看《星际远航》，家里有吗？" },
-      { from: "小泡", text: "还没入库。是今年刚上映的那部科幻片吗？" },
+      { from: "妈妈", time: "今天 19:42", attachment: "voice", duration: "0:06", text: "小泡，上周你们说的那部海岛电影，家里有吗？" },
+      { from: "小泡", text: "周三爸爸提过《小岛来信》。片库里还没有，要订这部吗？" },
       { from: "我", text: "对，帮我们订上吧！" },
-      { from: "小泡", text: "已订阅《星际远航》（2026）。入库后，打开客厅电视的 Jellyfin 就能看。" },
+      { from: "小泡", text: "订好了！等电影入库，就能在客厅电视上看了。" },
     ],
     steps: [
-      ["语音转写", "从妈妈的语音中识别片名，在片库里核对年份。"],
-      ["MoviePilot", "确认版本后创建订阅，把结果发回家庭群。"],
+      ["语音与检索", "从语音里提取时间和线索，在本群归档中核对片名。"],
+      ["MoviePilot", "查询片库，确认版本后再创建订阅。"],
     ],
     permission: "家庭群可查片和订阅，不能删除影片。",
     guide: mediaGuide + "#_2-moviepilot-私人影音库",
@@ -48,19 +49,19 @@ export const scenarios: Scenario[] = [
     tab: "家居",
     color: "#c76508",
     group: "幸福小窝",
-    headline: "出门在外，也能看看家里",
-    summary: "问一句就能知道空调有没有关、客厅热不热。想知道窗户什么时候关的，也能查历史记录。",
+    headline: "这一周，多用的电去哪了？",
+    summary: "对比相邻两周的总电量和分路电表，找出增幅最大的设备，再按小时查看。",
     bubbles: [
-      { from: "我", time: "今天 08:35", text: "早上走得急，卧室空调关了吗？客厅热不热？" },
-      { from: "小泡", text: "卧室空调已关。客厅现在 24.5°C，湿度 56%。" },
-      { from: "我", text: "那阳台的窗户呢？" },
-      { from: "小泡", text: "阳台窗户在早上 8:12 关上了，之后一直没打开。" },
+      { from: "我", time: "今天 08:35", text: "过去七天怎么用了这么多电？" },
+      { from: "小泡", text: "全屋从 82 度升到 118 度。热水炉从 12 度升到 41 度，占了增量的八成。" },
+      { from: "我", text: "什么时候用的最多？" },
+      { from: "小泡", text: "多出的 29 度里，有 23 度集中在凌晨两点到五点。可以先检查定时加热设置。" },
     ],
     steps: [
-      ["Home Assistant", "按房间匹配设备，读取空调状态和温湿度。"],
-      ["历史记录", "查询窗户传感器最近一次状态变化。"],
+      ["Home Assistant", "读取全屋和热水炉电表的每日用量。"],
+      ["分时对比", "按小时核对增量，定位值得检查的时段。"],
     ],
-    permission: "家居插件只读，门锁和摄像头默认被过滤。",
+    permission: "需要分路用电统计。只读查询，不会修改设备设置。",
     guide: mediaGuide + "#_1-home-assistant-智能家居",
   },
   {

@@ -10,18 +10,21 @@ const { t, localPath } = useLocale();
 const moments = computed(() => [
   {
     name: t("清晨", "Morning"), image: "morning", icon: Sun,
-    question: t("小泡，家里现在多少度？", "How warm is it at home?"),
-    answer: t("客厅 24.5°C，湿度 56%。\n卧室的空调已经关了。", "24.5°C in the living room. The bedroom AC is off."),
+    sender: t("阿嫲的语音", "Grandma’s voice note"), voice: true,
+    question: t("小泡，今日几点饮茶呀？", "Pip, what time is dim sum?"),
+    answer: t("阿嫲，群入面约咗十点。\n阿明九点半嚟接你。", "Grandma, it’s at 10. Alex will pick you up at 9:30."),
   },
   {
     name: t("黄昏", "Dusk"), image: "evening", icon: Sunset,
-    question: t("今晚有新电影看吗？", "Anything new for movie night?"),
-    answer: t("你们订的《星际远航》到啦，打开客厅电视就能看。", "Starbound just arrived. It’s on the living room TV."),
+    sender: t("徒步群 · 阿哲", "Trail Club · Sam"), voice: false,
+    question: t("周六拼车，大家改完报名够坐吗？", "Do we have enough seats for Saturday?"),
+    answer: t("按群里最后一次接龙，12 人出发。两辆车共 10 个座位，还差 2 个。", "The latest sign-up has 12 hikers. Two cars seat 10. We need 2 more seats."),
   },
   {
     name: t("夜晚", "Night"), image: "night", icon: MoonStar,
-    question: t("今天群里都聊了什么？", "What did I miss today?"),
-    answer: t("周六八点在北山站集合。其余消息我整理成了 3 分钟的语音日报。", "Saturday, 8 AM at North Station. Here’s a short recap."),
+    sender: t("家庭群 · 爸爸", "Family · Dad"), voice: false,
+    question: t("这周用电怎么涨了这么多？", "Pip, why did power use jump?"),
+    answer: t("多用的 36 度电里，热水器占了 29 度。先看看凌晨的定时加热设置。", "Up 36 kWh. The heater used 29 extra, mostly overnight."),
   },
 ]);
 const { isDark } = useData();
@@ -47,16 +50,24 @@ onMounted(() => {
     </div>
     <div class="intro">
       <p class="kicker">BubblePilot <span></span> {{ t("开源自托管", "Open source · Self-hosted") }}</p>
-      <h1 id="hero-title">{{ t("把全家的 AI 助手", "Your family’s AI") }}<br class="compact" />{{ t("装进", " in ") }} <em>iMessage</em></h1>
-      <p class="sub">{{ t("查家电、订电影、听群聊日报。", "Check the AC, request movies and hear group recaps.") }}<br class="compact" />{{ t("在熟悉的「信息」里，和小泡说一声就好。", " All in Messages.") }}</p>
+      <h1 id="hero-title">{{ t("识发信息，", "If you can text, ") }}<br class="compact" /><em>{{ t("就识用 AI", "you can use AI.") }}</em></h1>
+      <p class="sub">{{ t("一个人折腾，一家人享用。", "You run it. Your family just texts it.") }}<br class="compact" />{{ t("照常发 iMessage，不用装新 App。", " No extra app. Just iMessage.") }}</p>
       <div class="actions">
-        <a :href="localPath('/guide/quickstart')">{{ t("开始部署", "Get started") }}<ArrowRight /></a>
-        <a href="#scenarios"><MessageCircle />{{ t("体验场景", "See demos") }}</a>
+        <a href="#scenarios"><MessageCircle />{{ t("体验场景", "See it in action") }}</a>
+        <a :href="localPath('/guide/quickstart')">{{ t("开始部署", "Set it up") }}<ArrowRight /></a>
       </div>
     </div>
     <div class="lake-scene">
       <div :key="moment.image" class="exchange" aria-live="polite">
-        <div class="ask">{{ moment.question }}</div>
+        <div class="ask">
+          <div class="sender">
+            {{ moment.sender }}
+            <svg v-if="moment.voice" viewBox="0 0 70 16" aria-hidden="true">
+              <path d="M2 7v2m4-5v8m4-10v12m4-9v6m4-4v2m4-5v8m4-6v4m4-7v10m4-12v14m4-11v8m4-5v2m4-3v4m4-7v10m4-8v6m4-4v2m4-5v8m4-6v4" />
+            </svg>
+          </div>
+          {{ moment.question }}
+        </div>
         <div class="response">
           <img :src="withBase('/bubblepilot-icon.png')" width="44" height="44" :alt="t('小泡', 'Pip')" />
           <div>{{ moment.answer }}</div>
@@ -150,12 +161,12 @@ em { color: var(--hero-blue); font-style: normal; letter-spacing: -.038em; trans
 }
 .exchange {
   flex: none;
-  width: min(36%, 535px);
+  width: clamp(414px, 39%, 550px);
   display: grid;
   gap: 16px;
   text-align: left;
   font-weight: 500;
-  font-size: clamp(16px, 1.2vw, 20px);
+  font-size: clamp(16px, min(1.2vw, 2.2svh), 20px);
   line-height: 1.55;
 }
 .ask, .response div {
@@ -165,9 +176,11 @@ em { color: var(--hero-blue); font-style: normal; letter-spacing: -.038em; trans
   box-shadow: 0 8px 28px #142a4626, inset 0 1px 1px #ffffff54;
 }
 .ask { justify-self: end; color: white; background: linear-gradient(#2696ff,#0075fb); border-bottom-right-radius: .42em; }
+.sender { display: flex; align-items: center; gap: 10px; font-size: max(12px, .72em); margin-bottom: .25em; }
+.sender svg { width: 5em; height: 1.2em; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
 .response { display: flex; align-items: end; gap: 12px; }
 .response div {
-  max-width: min(74%, 18em);
+  max-width: min(82%, 22em);
   white-space: pre-line;
   color: #14243c;
   background: #fffffff2;
@@ -229,7 +242,7 @@ em { color: var(--hero-blue); font-style: normal; letter-spacing: -.038em; trans
   }
 }
 @media (max-width: 1050px) {
-  .exchange { width: 42%; }
+  .exchange { width: max(410px, 42%); }
   .sub { font-size: 15px; }
 }
 @media (max-width: 760px) {
@@ -245,7 +258,7 @@ em { color: var(--hero-blue); font-style: normal; letter-spacing: -.038em; trans
   .lake-scene { inset: 52% 0 calc(3% + 46px); }
   .exchange { width: min(84%, 365px); gap: 11px; font-size: 14px; }
   .response { gap: 8px; }
-  .response div { max-width: min(81%, 16em); }
+  .response div { max-width: min(82%, 17em); }
   .times { bottom: 3%; }
   .times button { width: 80px; font-size: 13px; height: 36px; }
   .discover { display: none; }
@@ -254,7 +267,8 @@ em { color: var(--hero-blue); font-style: normal; letter-spacing: -.038em; trans
 :lang(en) .times button { width: 105px; }
 @media (max-width: 760px) {
   :lang(en) .times button { width: 92px; gap: 4px; font-size: 12px; }
-  :lang(en) .sub { text-wrap: balance; max-width: 360px; margin-inline: auto; padding-inline: 8px; }
+  .sub { text-wrap: balance; padding-inline: 8px; }
+  :lang(en) .sub { max-width: 385px; margin-inline: auto; font-size: clamp(13px, 3.3vw, 15px); }
   :lang(en) .sub .compact { display: none; }
 }
 @media (max-width: 359px) {

@@ -98,7 +98,7 @@ export default defineConfig({
     const slug = path.replace(/^en\//, "");
     const url = new URL(path, siteUrl).href;
     const image = new URL(en ? "share-en.jpg" : "share-zh.jpg", siteUrl).href;
-    const alt = en ? "BubblePilot, a self-hosted iMessage assistant, checking the AC in a family chat" : "BubblePilot 在 iMessage 家庭群里查询空调状态";
+    const alt = en ? "BubblePilot looks up the family’s dim sum plans in iMessage and confirms the pickup time." : "小泡在 iMessage 家庭群里找回饮茶时间和接送安排。";
     const og = (property: string, content: string): HeadConfig => ["meta", { property: "og:" + property, content }];
     const card = (name: string, content: string): HeadConfig => ["meta", { name: "twitter:" + name, content }];
     return [

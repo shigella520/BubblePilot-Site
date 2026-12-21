@@ -3,16 +3,16 @@ import type { Scenario } from "./scenarios";
 export const englishScenarios: Scenario[] = [
   {
     id: "media", label: "Media library", tab: "Movies", color: "#236ae8", group: "幸福小窝",
-    headline: "Movie night starts with a voice note",
-    summary: "Ask about a movie. If it’s missing, confirm the title and year before adding a subscription.",
+    headline: "Forgot the title? Try a clue",
+    summary: "Pip finds a recommendation in the family chat, then checks the library before offering to subscribe.",
     bubbles: [
-      { from: "妈妈", time: "Today 7:42 PM", attachment: "voice", text: "Do we have Starbound for this weekend?" },
-      { from: "小泡", text: "Not yet. The new sci-fi one?" },
-      { from: "我", text: "Yep, add it please!" },
-      { from: "小泡", text: "Subscribed to Starbound (2026). It’ll show up in Jellyfin when it arrives." },
+      { from: "妈妈", time: "Today 7:42 PM", attachment: "voice", duration: "0:04", text: "Pip, do we have that island movie Dad mentioned last week?" },
+      { from: "小泡", text: "Dad mentioned Island Mail on Wednesday. We don’t have it. Add it?" },
+      { from: "我", text: "Yes, please!" },
+      { from: "小泡", text: "Done! When it arrives, you can watch it on the living room TV." },
     ],
     steps: [
-      ["Transcription", "Extract the title from Mom’s voice note."],
+      ["Voice and history", "Use the clues to look up Dad’s original message."],
       ["MoviePilot", "Check the library, then subscribe after confirmation."],
     ],
     permission: "Family can search and subscribe. Only the admin can delete.",
@@ -20,19 +20,19 @@ export const englishScenarios: Scenario[] = [
   },
   {
     id: "home", label: "Smart home", tab: "Home", color: "#c76508", group: "幸福小窝",
-    headline: "Did I leave the AC on?",
-    summary: "Check the temperature on your way out or ask when a window was last closed.",
+    headline: "Where did the extra power go?",
+    summary: "Compare two weeks of energy readings, then zoom in on the hours with the biggest increase.",
     bubbles: [
-      { from: "我", time: "Today 8:35 AM", text: "Did I leave the AC on? How warm is it?" },
-      { from: "小泡", text: "The bedroom AC is off. It’s 24.5°C with 56% humidity in the living room." },
-      { from: "我", text: "And the balcony window?" },
-      { from: "小泡", text: "Closed at 8:12 AM. It hasn’t opened since." },
+      { from: "我", time: "Today 8:35 AM", text: "Why did our electricity use jump this week?" },
+      { from: "小泡", text: "Home use rose from 82 to 118 kWh. The water heater went from 12 to 41 kWh. That’s 81% of the increase." },
+      { from: "我", text: "When did it happen?" },
+      { from: "小泡", text: "23 of the extra 29 kWh came between 2 and 5 AM. Check the heating schedule first." },
     ],
     steps: [
-      ["Home Assistant", "Match the room to its sensors and read their states."],
-      ["History", "Look up the last change on the window sensor."],
+      ["Home Assistant", "Read daily totals for the home and the heater."],
+      ["Hourly breakdown", "Compare time slots to narrow down the spike."],
     ],
-    permission: "Read-only. Locks and cameras are filtered out by default.",
+    permission: "Requires separate energy meters. Device settings stay unchanged.",
     guide: "/guide/smart-home-and-media#home-assistant",
   },
   {

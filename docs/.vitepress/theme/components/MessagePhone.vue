@@ -69,7 +69,7 @@ const waveform = [5, 9, 15, 8, 14, 18, 11, 6, 12, 17, 9, 6, 10, 14, 18, 12, 8, 1
                     <div class="wave" aria-hidden="true">
                       <span v-for="(height, n) in waveform" :key="n" :style="{ height: height / 18 * 100 + '%' }" />
                     </div>
-                    <span>0:06</span>
+                    <span>{{ msg.duration }}</span>
                   </div>
                   {{ msg.text }}
                 </div>

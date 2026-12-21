@@ -33,6 +33,11 @@ const questions = computed(() => [
     link: "bluebubbles", more: t("接入 iMessage", "Connect iMessage"),
   },
   {
+    title: t("可以直接用粤语发语音吗？", "Can I send a voice note in Cantonese?"),
+    text: t("可以。你先接好支持粤语的语音转写服务，给家庭群配置好助手和工具。家人在 iMessage 里发语音，小泡就能在原群里用文字回复。语音识别效果取决于你选用的服务。", "Yes. Set up a transcription service that supports Cantonese and connect it to your family chat workflow. Anyone in the chat can send a voice note in Messages and get a text reply there. Accuracy depends on the service you choose."),
+    link: "bluebubbles", more: t("接入家庭群", "Connect your family chat"),
+  },
+  {
     title: t("部署在家里，聊天内容还会发到外部吗？", "What leaves my server?"),
     text: t("归档和执行记录保存在你管理的 PostgreSQL 中。调用外部模型、转写或分享服务时，相关消息和附件可能发给服务商。请按需要选择服务，部署后也要定期备份、升级和检查访问权限。", "Your PostgreSQL database stores the archive and run history. External models, transcription providers and publishing services may receive messages or attachments. Check access, updates and backups regularly."),
     link: "security-and-privacy", more: t("了解数据边界", "Review data access"),
