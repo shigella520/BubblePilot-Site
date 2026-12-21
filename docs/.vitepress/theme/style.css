@@ -1,0 +1,88 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --vp-c-brand-1: #0a84ff;
+  --vp-c-brand-2: #3b9eff;
+  --vp-c-brand-3: #0066cc;
+  --vp-c-brand-soft: rgba(10, 132, 255, 0.14);
+
+  --bp-surface: #f7f9fc;
+  --bp-surface-elevated: rgba(255, 255, 255, 0.86);
+  --bp-border: rgba(15, 23, 42, 0.1);
+  --bp-border-strong: rgba(10, 132, 255, 0.28);
+  --bp-text: #0f172a;
+  --bp-text-muted: #475569;
+  --bp-bubble-in: #e9eef5;
+  --bp-bubble-in-text: #0f172a;
+}
+
+.dark {
+  --vp-c-bg: #040712;
+  --vp-c-bg-alt: #080d1d;
+  --vp-c-bg-elv: #0d1428;
+  --vp-c-bg-soft: #0c1224;
+  --vp-c-border: rgba(255, 255, 255, 0.08);
+  --vp-c-divider: rgba(255, 255, 255, 0.08);
+
+  --bp-surface: #040712;
+  --bp-surface-elevated: rgba(15, 23, 42, 0.62);
+  --bp-border: rgba(255, 255, 255, 0.09);
+  --bp-border-strong: rgba(56, 189, 248, 0.35);
+  --bp-text: #f8fafc;
+  --bp-text-muted: #94a3b8;
+  --bp-bubble-in: rgba(30, 41, 59, 0.9);
+  --bp-bubble-in-text: #f1f5f9;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+.VPNavBar {
+  backdrop-filter: blur(18px);
+}
+
+.dark .VPNavBar:not(.home.top) {
+  background-color: rgba(4, 7, 18, 0.78) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.bp-glass {
+  background: var(--bp-surface-elevated);
+  border: 1px solid var(--bp-border);
+  backdrop-filter: blur(16px);
+}
+
+.bp-glass-hover {
+  transition:
+    border-color 0.22s ease,
+    transform 0.22s ease,
+    box-shadow 0.22s ease;
+}
+
+.bp-glass-hover:hover {
+  border-color: var(--bp-border-strong);
+  transform: translateY(-2px);
+}
+
+.bp-hero-glow {
+  background:
+    radial-gradient(60% 45% at 50% 0%, rgba(10, 132, 255, 0.22), transparent 72%),
+    radial-gradient(40% 35% at 85% 22%, rgba(48, 209, 88, 0.14), transparent 70%),
+    radial-gradient(40% 35% at 12% 28%, rgba(99, 102, 241, 0.15), transparent 70%);
+}
+
+.bp-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.07) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse 85% 60% at 50% 15%, #000 40%, transparent 100%);
+}
+
+/* Ensure VitePress page layout does not clip custom full-bleed landing page */
+.bp-home-root {
+  background: var(--bp-surface);
+  color: var(--bp-text);
+}
