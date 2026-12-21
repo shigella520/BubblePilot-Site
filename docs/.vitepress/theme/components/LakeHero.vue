@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { useData, withBase } from "vitepress";
 import { ArrowRight, ChevronDown, MoonStar, Sun, Sunset, MessageCircle } from "lucide-vue-next";
 
@@ -21,14 +21,20 @@ const moments = [
   },
 ];
 const { isDark } = useData();
-const selection = ref<number>();
-watch(isDark, () => { selection.value = undefined; });
-const active = computed(() => selection.value ?? (isDark.value ? 2 : 0));
+const active = ref(0);
+const hasSwitched = ref(false);
 const moment = computed(() => moments[active.value]!);
+
+onMounted(() => {
+  // Hydrate the prerendered morning scene before applying the saved theme.
+  watch(isDark, (dark) => { active.value = dark ? 2 : 0; }, { immediate: true });
+  // Animate only changes after the initial theme sync.
+  watch(active, () => { hasSwitched.value = true; }, { once: true });
+});
 </script>
 
 <template>
-  <section class="lake-hero" :class="moment.image" aria-labelledby="hero-title">
+  <section class="lake-hero" :class="[moment.image, { initial: !hasSwitched }]" aria-labelledby="hero-title">
     <div class="landscape" aria-hidden="true">
       <picture v-for="(item, i) in moments" :key="item.image" :class="{ current: i === active }">
         <source media="(max-width: 760px)" :srcset="withBase('/' + item.image + '-narrow.webp')" />
@@ -54,7 +60,7 @@ const moment = computed(() => moments[active.value]!);
     <div class="times" role="group" aria-label="切换一天中的对话">
       <span class="lens" :style="{ transform: 'translateX(' + active * 100 + '%)' }" />
       <button v-for="(item, i) in moments" :key="item.name" type="button"
-        :aria-pressed="active === i" @click="selection = i">
+        :aria-pressed="active === i" @click="active = i">
         <component :is="item.icon" />{{ item.name }}
       </button>
     </div>
@@ -199,6 +205,7 @@ em { color: var(--hero-blue); font-style: normal; letter-spacing: -.038em; trans
 .times button[aria-pressed=true] { color: #0d233b; }
 .times svg { width: 17px; height: 17px; }
 .lens { position: absolute; left: 5px; width: calc((100% - 10px) / 3); inset-block: 5px; border-radius: 44px; background: white; transition: transform .45s cubic-bezier(.16,1,.3,1); }
+.lake-hero.initial, .initial :is(picture, em, .lens, button) { transition: none; }
 .discover { position: absolute; bottom: 5%; right: 4%; display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid #fff8; border-radius: 50%; color: white; }
 @media (prefers-reduced-motion: no-preference) {
   .ask, .response { animation: bp-bubble-pop .45s cubic-bezier(.2,.8,.3,1) both; }
