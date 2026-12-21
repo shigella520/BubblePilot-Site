@@ -43,7 +43,7 @@ export default defineConfig({
     sidebar: {
       "/guide/": [
         {
-          text: "认识 BubblePilot",
+          text: "认识与部署",
           items: [
             { text: "什么是 BubblePilot", link: "/guide/" },
             { text: "10 分钟快速部署", link: "/guide/quickstart" },
@@ -51,16 +51,19 @@ export default defineConfig({
           ],
         },
         {
-          text: "家庭与个人场景",
+          text: "插件进阶配置教程",
           items: [
+            { text: "插件总览与三色硬权限", link: "/guide/plugins-and-permissions" },
             { text: "智能家居与私人影音库", link: "/guide/smart-home-and-media" },
-            { text: "插件生态与多维度硬权限", link: "/guide/plugins-and-permissions" },
-            { text: "角色长期记忆与定时日报", link: "/guide/memory-and-schedules" },
+            { text: "沙箱、生图、ParrotBox 与网页抓取", link: "/guide/advanced-plugins" },
           ],
         },
         {
-          text: "安全与运维",
-          items: [{ text: "本地私有部署与安全边界", link: "/guide/security-and-privacy" }],
+          text: "记忆、定时与安全",
+          items: [
+            { text: "角色长期记忆与电台日报", link: "/guide/memory-and-schedules" },
+            { text: "本地私有部署与安全边界", link: "/guide/security-and-privacy" },
+          ],
         },
       ],
     },

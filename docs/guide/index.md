@@ -4,6 +4,11 @@
 
 它不是又一个需要全家下载注册的独立聊天 App，而是直接把私人 AI 接入苹果全家桶原生的 **iMessage**，让全家人零门槛一起用，同时安全直连自家局域网里的智能家居与私人影音库。
 
+<DocDiagram
+  type="architecture"
+  caption="BubblePilot 总体架构：iMessage 原生入口 + 本地 NAS 私有核心 + 内网薄封装 MCP 适配器"
+/>
+
 ## 五大核心卖点
 
 1. **简单易用**：日常聊天式交互，支持文字、语音、图片与链接卡片，不需要背命令。
@@ -14,7 +19,7 @@
 
 ## 与大厂云端 Agent 的核心区别
 
-| 维度 | 大厂云端 Agent | BubblePilot |
+| 维度 | 大厂云端 Agent（独立 App） | BubblePilot（本地私有部署） |
 | --- | --- | --- |
 | 使用入口 | 独立 App，家人很难长期用起来 | 原生 iMessage，拉进家庭群即用 |
 | 数据归属 | 对话与家庭信息上云 | 100% 留在本地 NAS / PostgreSQL |
@@ -22,28 +27,8 @@
 | 权限隔离 | 依赖提示词软约束 | 代码级硬拦截：按工作流 × 聊天 × 读/写/高危分层 |
 | 模型选择 | 绑定单一平台 | 自由接入多路 OpenAI 兼容服务并支持故障自动降级 |
 
-## 工作原理简览
-
-```text
-iPhone / iPad / Mac (iMessage)
-        │
-        ▼
-BlueBubbles Server (局域网 Mac)
-        │  Webhook / REST
-        ▼
-BubblePilot (Docker Compose + PostgreSQL 16)
-  ├─ 统一消息信封 & 幂等去重
-  ├─ 聊天归档 / 语音转写 / 图片理解 / 长期记忆
-  ├─ 可视化工作流引擎 & 定时任务调度
-  └─ 代码级硬权限 MCP 网关
-        ├─ Home Assistant（智能家居）
-        ├─ MoviePilot / Jellyfin（私人影音库）
-        ├─ OpenSandbox（隔离代码沙箱）
-        ├─ Image Gen（AI 生图）
-        └─ ParrotBox（封面与语音电台分享页）
-```
-
-::: tip 接下来看什么？
-- 准备部署？直接进入 [10 分钟快速部署](/guide/quickstart)。
-- 想了解怎么接智能家居和私人影院？查看 [智能家居与私人影音库](/guide/smart-home-and-media)。
+::: tip 推荐阅读路线
+- 首次安装：直接前往 [10 分钟快速部署](/guide/quickstart)（内置 AI Agent 一键代配提示词）。
+- 想把家里空调灯光与 NAS 影视库接进来：查看 [智能家居与私人影音库](/guide/smart-home-and-media)。
+- 想装代码沙箱、AI 生图或电台日报：查看 [沙箱、生图、ParrotBox 与网页抓取](/guide/advanced-plugins)。
 :::

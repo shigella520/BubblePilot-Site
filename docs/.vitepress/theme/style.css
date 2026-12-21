@@ -406,3 +406,69 @@ html:not(.dark) .VPNavBar:not(.home.top) {
   border: none;
   background: transparent;
 }
+
+/* ============================================================
+   Apple-Grade VitePress Docs UI Polish (/guide/*)
+   ============================================================ */
+.VPSidebar {
+  border-right: 1px solid var(--bp-border) !important;
+}
+
+.VPSidebarItem.is-active > .item .link > .text {
+  font-weight: 700 !important;
+}
+
+.vp-doc h1 {
+  letter-spacing: -0.028em;
+  font-weight: 800;
+}
+
+.vp-doc h2 {
+  letter-spacing: -0.02em;
+  font-weight: 750;
+  border-top-color: var(--bp-border);
+}
+
+.vp-doc table {
+  display: table;
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid var(--bp-border);
+  background: var(--bp-bg-card);
+  margin: 1.25rem 0;
+}
+
+.vp-doc th {
+  background: var(--bp-bg-subtle);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--bp-text);
+  border: none;
+  border-bottom: 1px solid var(--bp-border);
+  padding: 0.72rem 0.9rem;
+}
+
+.vp-doc td {
+  font-size: 0.88rem;
+  border: none;
+  border-bottom: 1px solid var(--bp-border);
+  padding: 0.72rem 0.9rem;
+}
+
+.vp-doc tr:last-child td {
+  border-bottom: none;
+}
+
+.vp-doc .custom-block {
+  border-radius: 16px;
+  border-width: 1px;
+  padding: 1rem 1.15rem;
+}
+
+.vp-doc div[class*="language-"] {
+  border-radius: 14px;
+  border: 1px solid var(--bp-border);
+}

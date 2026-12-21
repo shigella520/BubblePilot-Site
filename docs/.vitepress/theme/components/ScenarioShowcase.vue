@@ -469,45 +469,45 @@ onBeforeUnmount(() => {
          Mobile:  Fixed-Height iPhone + Horizontal Scroll-Snap Deck (Zero Jump!)
          ============================================================ -->
     <div class="grid items-start gap-8 lg:grid-cols-12 lg:gap-10">
-      <!-- LEFT: Pinned Sticky Titanium iPhone 16 Pro (Light & Dark iOS 18 iMessage!) -->
-      <div class="flex justify-center lg:sticky lg:top-24 lg:col-span-5">
+      <!-- LEFT: Pinned Sticky Titanium iPhone 16 Pro (Authentic 1:2.09 Aspect Ratio!) -->
+      <div class="flex justify-center lg:sticky lg:top-20 lg:col-span-5">
         <div
-          class="relative w-full max-w-[382px] rounded-[50px] bg-gradient-to-b from-slate-300 via-slate-400 to-slate-300 p-[3px] shadow-[0_32px_80px_-20px_rgba(15,23,42,0.22)] dark:from-slate-600 dark:via-slate-800 dark:to-slate-700 dark:shadow-[0_32px_90px_-18px_rgba(0,0,0,0.85)]"
+          class="relative w-[298px] rounded-[48px] bg-gradient-to-b from-slate-300 via-slate-400 to-slate-300 p-[3px] shadow-[0_32px_80px_-20px_rgba(15,23,42,0.22)] sm:w-[322px] dark:from-slate-600 dark:via-slate-800 dark:to-slate-700 dark:shadow-[0_32px_90px_-18px_rgba(0,0,0,0.85)]"
         >
           <!-- Hardware Side Buttons -->
           <span
-            class="absolute top-28 -left-[3px] h-10 w-[3px] rounded-l bg-slate-400/80 dark:bg-slate-500/80"
+            class="absolute top-28 -left-[3px] h-9 w-[3px] rounded-l bg-slate-400/80 dark:bg-slate-500/80"
           />
           <span
-            class="absolute top-44 -left-[3px] h-10 w-[3px] rounded-l bg-slate-400/80 dark:bg-slate-500/80"
+            class="absolute top-42 -left-[3px] h-9 w-[3px] rounded-l bg-slate-400/80 dark:bg-slate-500/80"
           />
           <span
-            class="absolute top-36 -right-[3px] h-14 w-[3px] rounded-r bg-slate-400/80 dark:bg-slate-500/80"
+            class="absolute top-34 -right-[3px] h-13 w-[3px] rounded-r bg-slate-400/80 dark:bg-slate-500/80"
           />
 
           <!-- Inner Display Bezel -->
-          <div class="relative overflow-hidden rounded-[47px] bg-[#141416] p-[9px]">
-            <!-- iOS 18 Adaptive Screen (Light White in Day / Pure Black in Night) -->
+          <div class="relative overflow-hidden rounded-[45px] bg-[#141416] p-[8px]">
+            <!-- iOS 18 Adaptive Screen (True iPhone 16 Pro 1:2.09 Ratio) -->
             <div
-              class="flex h-[600px] flex-col overflow-hidden rounded-[38px] bg-[var(--imsg-canvas)] text-[var(--imsg-in-text)] transition-colors duration-300 sm:h-[660px]"
+              class="flex h-[604px] flex-col overflow-hidden rounded-[37px] bg-[var(--imsg-canvas)] text-[var(--imsg-in-text)] transition-colors duration-300 sm:h-[654px]"
             >
               <!-- iOS Status Bar + Dynamic Island -->
               <div
-                class="relative flex items-center justify-between bg-[var(--imsg-chrome)] px-6 pt-3 pb-2 text-[12px] font-semibold backdrop-blur-xl"
+                class="relative flex items-center justify-between bg-[var(--imsg-chrome)] px-5 pt-2.5 pb-1.5 text-[11px] font-semibold backdrop-blur-xl"
               >
                 <span>9:41</span>
                 <div
-                  class="absolute top-2.5 left-1/2 flex h-[24px] w-[96px] -translate-x-1/2 items-center justify-end rounded-full bg-black px-2.5 ring-1 ring-black/20 dark:ring-white/10"
+                  class="absolute top-2 left-1/2 flex h-[22px] w-[86px] -translate-x-1/2 items-center justify-end rounded-full bg-black px-2 ring-1 ring-black/20 dark:ring-white/10"
                 >
-                  <span class="h-2.5 w-2.5 rounded-full bg-slate-900 ring-1 ring-sky-500/30" />
+                  <span class="h-2 w-2 rounded-full bg-slate-900 ring-1 ring-sky-500/30" />
                 </div>
-                <div class="flex items-center gap-1.5">
-                  <span class="text-[10px] font-bold tracking-tight">5G</span>
-                  <Wifi class="h-3.5 w-3.5" />
+                <div class="flex items-center gap-1">
+                  <span class="text-[9.5px] font-bold tracking-tight">5G</span>
+                  <Wifi class="h-3 w-3" />
                   <span
-                    class="inline-flex h-[11px] w-[22px] items-center rounded-[3px] border border-current/50 p-[1.5px]"
+                    class="inline-flex h-[10px] w-[20px] items-center rounded-[3px] border border-current/50 p-[1.5px]"
                   >
-                    <span class="h-full w-[82%] rounded-[1.5px] bg-emerald-500" />
+                    <span class="h-full w-[82%] rounded-[1px] bg-emerald-500" />
                   </span>
                 </div>
               </div>
@@ -553,7 +553,7 @@ onBeforeUnmount(() => {
               <!-- iMessage Conversation Thread (Fixed Height Container, Smooth Pop-in) -->
               <div
                 :key="activeScenario.id"
-                class="flex-1 space-y-2 overflow-y-auto px-3.5 py-3 text-[12.5px] leading-[1.45]"
+                class="flex-1 space-y-2 overflow-y-auto px-3 py-2.5 text-[11.5px] leading-[1.42]"
               >
                 <template
                   v-for="(msg, idx) in activeScenario.bubbles"

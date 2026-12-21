@@ -2,6 +2,11 @@
 
 把 AI 接入家庭群、私人片库和智能家居，安全边界必须是默认内置的硬约束，而不是事后补丁。
 
+<DocDiagram
+  type="security-boundary"
+  caption="BubblePilot 双重认证与凭据加密边界：脱敏概览与敏感操作物理隔离"
+/>
+
 ## 1. 数据 100% 留在你自己的实例
 
 - **PostgreSQL 权威来源**：所有聊天归档、工作流配置、长期记忆、执行轨迹与审计日志全部存储在你本地的 PostgreSQL 16 实例中。
@@ -10,14 +15,21 @@
 
 ## 2. 双密码控制与全操作审计
 
-- **登录认证与二次密码分离**：普通登录只能查看脱敏概览；查看记忆正文、修改凭据、编辑授权策略、批量导出、删除归档与触发敏感操作，均需独立敏感操作密码二次解锁。
-- **不可变审计日志**：所有敏感读取与变更（配置更新、权限修改、记忆编辑/回滚、数据删除）都会记录审计事件。
-- **运行时凭据加密**：AI Provider Key、BlueBubbles 令牌与插件连接密钥使用 `SETTINGS_ENCRYPTION_KEY` 加密落库。
+| 操作级别 | 认证要求 | 涵盖操作 |
+| --- | --- | --- |
+| **普通管理态** | 登录密码（Session） | 查看运行概览、执行元信息、用量与缓存趋势 |
+| **敏感操作态** | **独立二次密码**（后端强校验） | 查看记忆正文、编辑/回滚记忆、修改 AI/插件凭据、改授权策略、导出或删除归档 |
 
-## 3. 备份与升级建议
+- **不可变审计日志**：所有敏感读取与变更都会写入审计事件表（仅记录操作类型、对象 ID 与版本号，不落正文明文）。
+- **运行时凭据加密**：AI Provider Key、BlueBubbles 令牌与插件连接密钥使用 `SETTINGS_ENCRYPTION_KEY` 加密存储。
 
-- 升级前务必同步备份三样东西：
-  1. PostgreSQL 数据库逻辑导出（`pg_dump`）；
-  2. `.env`（尤其是 `SETTINGS_ENCRYPTION_KEY` 与密码哈希）；
-  3. 持久化卷（表情包与生成图片卷）。
-- 完整运维与故障排查手册请参阅主仓库 [doc/部署与运维.md](https://github.com/shigella520/BubblePilot/blob/main/doc/%E9%83%A8%E7%BD%B2%E4%B8%8E%E8%BF%90%E7%BB%B4.md)。
+## 3. 备份与升级检查清单
+
+升级前请务必配套备份以下 3 项：
+1. **PostgreSQL 逻辑备份**（`pg_dump`）；
+2. **`.env` 密钥文件**（尤其是 `SETTINGS_ENCRYPTION_KEY` 与两套密码哈希）；
+3. **持久化卷**（表情包卷 `bubblepilot-memes` 与生成图片卷 `bubblepilot-generated-images`）。
+
+::: tip 完整运维文档
+更深入的迁移回滚、故障排查与可靠性演练请参阅主仓库 [doc/部署与运维.md](https://github.com/shigella520/BubblePilot/blob/main/doc/%E9%83%A8%E7%BD%B2%E4%B8%8E%E8%BF%90%E7%BB%B4.md)。
+:::
