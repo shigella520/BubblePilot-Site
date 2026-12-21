@@ -7,9 +7,9 @@ BubblePilot 采用 **Docker Compose + PostgreSQL 16（含 pgvector）** 模块�
   caption="首次部署 4 步闭环：前置准备 → 双密码与密钥 → Docker 启动 → 管理台启用"
 />
 
-## 省心推荐：让 AI Coding Agent 帮你部署
+## 让 AI 助手协助部署
 
-BubblePilot 涉及两套独立密码哈希、5 组随机 Secret、反向代理与 BlueBubbles Webhook 联通校验。如果你本机装有 **Codex CLI / Claude Code / Antigravity**，直接复制下方提示词发给它即可安全代劳：
+你可以把下面的提示词交给 Codex CLI、Claude Code 或 Antigravity。先让它检查部署环境，核对方案后再运行命令。密码和密钥请在受控终端中输入。
 
 <AiPromptCard id="quickstart" :default-open="true" />
 

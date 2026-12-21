@@ -13,6 +13,7 @@ const waveform = [5, 9, 15, 8, 14, 18, 11, 6, 12, 17, 9, 6, 10, 14, 18, 12, 8, 1
 
 <template>
   <div class="device" role="group" :aria-label="`iMessage 示例 · ${scene.group}`">
+    <div :key="scene.id" class="ripple" aria-hidden="true" />
     <div class="frame">
       <div class="screen">
         <div class="status" aria-hidden="true">
@@ -75,15 +76,21 @@ const waveform = [5, 9, 15, 8, 14, 18, 11, 6, 12, 17, 9, 6, 10, 14, 18, 12, 8, 1
                         <stop offset="1" stop-color="#10b981" stop-opacity=".04" />
                       </linearGradient>
                     </defs>
+                    <path d="M0 18H210M0 36H210M0 54H210" stroke="currentColor" opacity=".13" stroke-dasharray="3 3"/>
                     <path d="M0 66L22 52L29 54L52 34L74 47L86 44L96 49L117 16L122 22L133 8L164 39L182 33L210 64V72H0Z" fill="url(#elevation)" />
                     <path d="M0 66L22 52L29 54L52 34L74 47L86 44L96 49L117 16L122 22L133 8L164 39L182 33L210 64" fill="none" stroke="#10b981" stroke-width="2.5" />
+                    <circle cx="133" cy="8" r="3.5" fill="#10b981" stroke="white" stroke-width="1.5" />
+                    <text x="204" y="13" fill="currentColor" text-anchor="end" font-size="11">14.2 km</text>
                   </svg>
                   {{ msg.text }}
                 </div>
                 <template v-else>
                   <div class="bubble">{{ msg.text }}</div>
                   <div v-if="msg.attachment === 'radio'" class="radio">
-                    <div class="player"><span class="play" />北山电台 <small>03:18</small></div>
+                    <div class="player">
+                      <img :src="withBase('/evening-narrow.webp')" alt="" />
+                      <span class="play" />北山电台 <small>03:18</small>
+                    </div>
                     <strong>周末徒步群日报 · 12 月 20 日</strong>
                     <small>parrotbox.local</small>
                   </div>
@@ -110,6 +117,20 @@ const waveform = [5, 9, 15, 8, 14, 18, 11, 6, 12, 17, 9, 6, 10, 14, 18, 12, 8, 1
   justify-self: center;
   position: relative;
 }
+.ripple {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 145%;
+  aspect-ratio: 1;
+  transform: translate(-50%,-50%);
+  border-radius: 50%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(circle at 60% 35%, color-mix(in srgb, var(--accent) 23%, transparent), var(--tint));
+  box-shadow: 0 0 0 8cqw color-mix(in srgb, var(--accent) 5%, transparent), 0 0 0 18cqw color-mix(in srgb, var(--accent) 3%, transparent);
+  animation: ripple-in .65s ease-out;
+}
+@keyframes ripple-in { from { opacity: .2; scale: .9; } }
 .frame {
   font-size: 4.52cqw;
   position: relative;
@@ -231,7 +252,10 @@ const waveform = [5, 9, 15, 8, 14, 18, 11, 6, 12, 17, 9, 6, 10, 14, 18, 12, 8, 1
 .route { text-align: center; width: 69cqw; }
 .route svg { width: 100%; padding: 2cqw; }
 .radio { margin-top: 2cqw; }
-.radio .player { color: white; padding: 5cqw 3cqw; background: linear-gradient(115deg, #442898, #c13572); }
+.radio .player { isolation: isolate; position: relative; color: white; padding: 13cqw 3cqw 3cqw; background: #452362; }
+.radio .player img, .radio .player::before { position: absolute; z-index: -2; inset: 0; height: 100%; width: 100%; object-fit: cover; object-position: center 75%; }
+.radio .player::before { content: ""; z-index: -1; background: linear-gradient(transparent,#100d27c9); }
+
 .radio .play { background: #fff3; }
 .radio .player small { margin-left: auto; color: white; }
 .radio > :is(strong, small) { display: block; margin-left: 3cqw; }

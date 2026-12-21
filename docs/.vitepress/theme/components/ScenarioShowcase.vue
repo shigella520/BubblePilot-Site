@@ -133,6 +133,9 @@ onBeforeUnmount(() => {
           <b>0{{ index + 1 }}</b> / 0{{ count }}
         </span>
         <button type="button" aria-label="下一个场景" @click="select(index + 1)"><ChevronRight /></button>
+        <div class="positions" aria-hidden="true">
+          <span v-for="(_, n) in scenarios" :key="n" :class="{ on: n === index }" />
+        </div>
         <a :href="withBase(current.guide)">查看配置<ArrowUpRight /></a>
       </div>
     </div>
@@ -193,9 +196,9 @@ svg { width: 18px; height: 18px; flex-shrink: 0; }
 article {
   grid-area: 1 / 1;
   border-radius: 28px;
-  background: linear-gradient(var(--bp-bg-card-strong) 0 100%), var(--bp-bg);
+  background: linear-gradient(145deg, var(--tint), transparent 45%), linear-gradient(var(--bp-bg-card-strong) 0 100%), var(--bp-bg);
   border: 1px solid var(--bp-border);
-  box-shadow: 0 12px 30px -18px #13274e40;
+  box-shadow: 0 16px 34px -20px #13274e33;
   transform-origin: center bottom;
   z-index: calc(var(--steps) + 1 - var(--depth));
   --level: min(2, var(--depth));
@@ -257,11 +260,15 @@ li:first-child::after { content: ""; position: absolute; top: 28px; bottom: -10p
 .guard { border-top: 1px solid var(--bp-border); padding-top: 16px; font-size: 13px; margin-top: auto; gap: 8px; }
 .guard svg { color: var(--ink); }
 .controls { gap: 15px; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--bp-text-muted); }
+.positions { display: flex; gap: 5px; flex: 1; padding-inline: 14px; }
+.positions span { flex: 1; height: 4px; border-radius: 5px; background: var(--bp-border); transition: background .35s, flex .35s; }
+.positions span.on { background: var(--ink); flex: 2; }
 .controls b { color: var(--bp-text); }
 .controls button { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--bp-border); }
 .controls button:hover { background: var(--tint); }
 .controls a { margin-left: auto; min-height: 42px; }
 @media (max-width: 530px) {
+  .positions { display: none; }
   .tabs button { flex-direction: column; gap: 3px; font-size: 12px; line-height: 1.3; min-height: 54px; }
   .content { font-size: 14px; }
   .controls { gap: 10px; }

@@ -1,20 +1,12 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { onBeforeUnmount, ref } from "vue";
 import { withBase } from "vitepress";
 import {
-  ArrowRight,
-  BookOpen,
-  Check,
-  Copy,
-  Database,
-  Film,
-  Home,
-  MessageCircle,
-  Server,
-  Sparkles,
-  Users,
+  ArrowRight, ArrowUpRight, Box, Check, ChevronDown, Copy, Film,
+  Flame, House, Image, Plus, Radio,
 } from "lucide-vue-next";
 import { useScrollReveal } from "../composables/useScrollReveal";
+import LakeHero from "./LakeHero.vue";
 import ArchitectureAndCharts from "./ArchitectureAndCharts.vue";
 import DashboardCarousel from "./DashboardCarousel.vue";
 import PermissionMatrixPreview from "./PermissionMatrixPreview.vue";
@@ -22,377 +14,216 @@ import ScenarioShowcase from "./ScenarioShowcase.vue";
 
 const { scrollProgress } = useScrollReveal(".bp-home-root");
 
-const copied = ref(false);
-const quickstartSnippet = `git clone https://github.com/shigella520/BubblePilot.git
+const plugins = [
+  { name: "Home Assistant", action: "查询家电", icon: House, color: "#098dc2", path: "smart-home-and-media#_1-home-assistant-智能家居" },
+  { name: "MoviePilot", action: "订阅影片", icon: Film, color: "#6957dc", path: "smart-home-and-media#_2-moviepilot-私人影音库" },
+  { name: "ParrotBox", action: "生成语音日报", icon: Radio, color: "#d93e6f", path: "advanced-plugins#_3-parrotbox-封面与电台语音分享页" },
+  { name: "OpenSandbox", action: "运行 Python", icon: Box, color: "#18877b", path: "advanced-plugins#_1-opensandbox-隔离代码沙箱-进阶" },
+  { name: "Image Gen", action: "生成图片", icon: Image, color: "#3270de", path: "advanced-plugins#_2-image-gen-独立生图插件" },
+  { name: "Firecrawl", action: "抓取网页", icon: Flame, color: "#df672d", path: "advanced-plugins#_4-firecrawl-远程网页抓取-最简免容器" },
+];
+
+const questions = [
+  {
+    title: "家人需要再装一个 App 吗？",
+    text: "家人可以直接用 iPhone、iPad 或 Mac 的「信息」发文字、语音和图片。由管理员把接入 BlueBubbles 的账号加入群聊，在后台开启监听并绑定工作流。",
+    link: "bluebubbles", more: "接入 iMessage",
+  },
+  {
+    title: "部署在家里，聊天内容还会发到外部吗？",
+    text: "归档和执行记录保存在你管理的 PostgreSQL 中。调用外部模型、转写或分享服务时，相关消息和附件可能发给服务商。请按需要选择服务，部署后也要定期备份、升级和检查访问权限。",
+    link: "security-and-privacy", more: "了解数据边界",
+  },
+  {
+    title: "能让小泡只在某个群里记住约定吗？",
+    text: "可以。群聊记忆按聊天分开保存，适合记录成员偏好和长期约定。管理员可以检查内容、锁定重要条目，也能回到之前的版本。",
+    link: "memory-and-schedules", more: "配置角色记忆",
+  },
+  {
+    title: "第一次部署需要准备什么？",
+    text: "准备一台运行 BlueBubbles 的 Mac，一台可以运行 Docker Compose 的 NAS 或 Linux 服务器，以及可用的模型服务。建议先用一个测试聊天跑通收发，再逐个启用插件。",
+    link: "quickstart", more: "查看部署清单",
+  },
+];
+
+const copyState = ref("复制");
+const snippet = `git clone https://github.com/shigella520/BubblePilot.git
 cd BubblePilot
-cp .env.example .env
-# 填入 BlueBubbles 地址、两套密码哈希与独立 Secret
-docker compose up -d --build`;
-
-async function copyQuickstart() {
+cp .env.example .env`;
+let timer: ReturnType<typeof setTimeout>;
+async function copySnippet() {
+  clearTimeout(timer);
   try {
-    await navigator.clipboard.writeText(quickstartSnippet);
-    copied.value = true;
-    setTimeout(() => {
-      copied.value = false;
-    }, 1800);
+    await navigator.clipboard.writeText(snippet);
+    copyState.value = "已复制";
   } catch {
-    copied.value = false;
+    copyState.value = "请手动复制";
   }
+  timer = setTimeout(() => { copyState.value = "复制"; }, 2300);
 }
-
-const fivePillars = [
-  {
-    icon: MessageCircle,
-    accent: "from-sky-500/25 to-blue-600/10 text-sky-400",
-    tag: "ZERO FRICTION",
-    title: "在熟悉的「信息」里用 AI",
-    desc: "拉小泡进家庭群，家人就能在 iPhone、iPad 或 Mac 上直接发消息，无需另装应用。",
-    span: "lg:col-span-7",
-  },
-  {
-    icon: Sparkles,
-    accent: "from-emerald-500/25 to-teal-500/10 text-emerald-400",
-    tag: "EFFORTLESS",
-    title: "文字、语音、图片都能问",
-    desc: "说出想看的电影，或发一张徒步路线图。小泡能转写语音、读图，再调用相应的工具。",
-    span: "lg:col-span-5",
-  },
-  {
-    icon: Home,
-    accent: "from-amber-500/25 to-orange-500/10 text-amber-400",
-    tag: "SMART HOME",
-    title: "随时了解家中情况",
-    desc: "通过 Home Assistant 查询家电状态和温湿度变化。你可以提前过滤门锁、摄像头等敏感设备。",
-    span: "lg:col-span-4",
-  },
-  {
-    icon: Film,
-    accent: "from-violet-500/25 to-purple-500/10 text-violet-400",
-    tag: "PRIVATE MEDIA",
-    title: "管理家庭影音库",
-    desc: "让 MoviePilot 查片、订阅电影，周五再把新入库的片单发到群里，大家一起挑。",
-    span: "lg:col-span-4",
-  },
-  {
-    icon: Server,
-    accent: "from-cyan-500/25 to-sky-500/10 text-cyan-400",
-    tag: "LOCAL-FIRST",
-    title: "在自己的服务器上部署",
-    desc: "用 Docker Compose 在 NAS 上运行，聊天归档、角色记忆和执行记录保存在自己的数据库里。",
-    span: "lg:col-span-4",
-  },
-];
-
-const comparisonRows = [
-  { dimension: "使用入口", cloud: "通常在服务商的应用或网页中使用", bp: "在 iMessage 单聊或群聊里发文字、语音和图片" },
-  { dimension: "数据存储", cloud: "由服务商管理，保留期限取决于产品设置", bp: "在自己的 PostgreSQL 中管理归档，按需连接外部模型" },
-  { dimension: "家庭服务", cloud: "取决于服务商提供的连接器和网络条件", bp: "在家庭网络中连接 Home Assistant、MoviePilot 等服务" },
-  { dimension: "多人共用", cloud: "通常按账号或团队授予权限", bp: "按工作流和聊天分别授权读取、写入和高危操作" },
-  { dimension: "运行维护", cloud: "由服务商负责升级和日常维护", bp: "自己选择模型和插件，也负责服务器升级、备份和访问控制" },
-];
+onBeforeUnmount(() => clearTimeout(timer));
 </script>
 
 <template>
-  <div class="bp-home-root relative">
-    <!-- Top Reading Scroll Progress Bar -->
-    <div
-      class="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px] bg-transparent"
-    >
-      <div
-        class="h-full bg-gradient-to-r from-[#0A84FF] via-sky-400 to-emerald-400 transition-[width] duration-75"
-        :style="{ width: `${Math.round(scrollProgress * 100)}%` }"
-      />
-    </div>
+  <div class="bp-home-root">
+    <div class="reading-line" aria-hidden="true" :style="{ transform: 'scaleX(' + scrollProgress + ')' }" />
+    <LakeHero />
 
-    <!-- Ambient Spotlight & Dot Grid -->
-    <div class="bp-hero-aurora pointer-events-none absolute inset-x-0 top-0 h-[820px]" />
-    <div class="bp-dot-grid pointer-events-none absolute inset-x-0 top-0 h-[680px]" />
-
-    <!-- ============================================================
-         1. CINEMA CENTERED HERO + INTERACTIVE DASHBOARD CAROUSEL
-         ============================================================ -->
-    <section class="relative mx-auto max-w-6xl px-5 pt-16 pb-20 sm:px-6 sm:pt-20 sm:pb-16">
-      <div class="mx-auto max-w-4xl text-center">
-        <div
-          class="inline-flex max-w-full flex-wrap items-center justify-center gap-2 rounded-full border border-sky-400/30 bg-sky-500/10 px-3.5 py-1.5 text-center text-xs font-semibold text-sky-600 backdrop-blur dark:text-sky-300"
-        >
-          <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
-          开源自托管 · 适用于 iMessage
-        </div>
-
-        <h1 class="bp-hero-h1 mt-7 text-slate-900 dark:text-white">
-          把全家的 AI 助手
-          <br />
-          <span
-            class="bg-gradient-to-r from-[#0A84FF] via-sky-400 to-emerald-400 bg-clip-text text-transparent"
-          >
-            装进 iMessage
-          </span>
-        </h1>
-
-        <p class="bp-lead mx-auto mt-6 max-w-2xl">
-          一句语音订电影，一张图片规划徒步，错过的群聊还能听日报。<br class="hidden sm:block" />
-          BubblePilot 连接家里的设备和片库，能查什么、能做什么，由你决定。
-        </p>
-
-        <div class="bp-hero-actions mt-8 flex flex-wrap items-center justify-center gap-3.5">
-          <a :href="withBase('/guide/quickstart')" class="bp-btn-primary">
-            <span>快速部署</span>
-            <ArrowRight class="h-4 w-4" />
-          </a>
-          <a href="#scenarios" class="bp-btn-secondary">
-            <MessageCircle class="h-4 w-4 text-[#0A84FF]" />
-            <span>看场景演示</span>
-          </a>
-          <a :href="withBase('/guide/')" class="bp-btn-secondary !hidden sm:!inline-flex">
-            <BookOpen class="h-4 w-4" />
-            <span>阅读文档</span>
-          </a>
-        </div>
-
-        <div
-          class="mt-7 hidden flex-wrap items-center justify-center gap-x-6 sm:flex gap-y-2 text-xs text-slate-500 dark:text-slate-400"
-        >
-          <span class="inline-flex items-center gap-1.5">
-            <Check class="h-3.5 w-3.5 text-emerald-500" />MIT 开源自托管
-          </span>
-          <span class="inline-flex items-center gap-1.5">
-            <Check class="h-3.5 w-3.5 text-emerald-500" />Docker Compose + PostgreSQL 16
-          </span>
-          <span class="inline-flex items-center gap-1.5">
-            <Check class="h-3.5 w-3.5 text-emerald-500" />多模型路由与故障自动降级
-          </span>
-        </div>
-      </div>
-
-      <!-- Hero Centerpiece: Interactive Showcase Carousel -->
-      <div class="bp-reveal mt-14 sm:mt-16">
-        <DashboardCarousel />
-      </div>
-    </section>
-
-    <!-- ============================================================
-         2. FIVE CORE PILLARS (BENTO GRID WITH STAGGERED REVEAL)
-         ============================================================ -->
-    <section
-      id="why-bubblepilot"
-      class="relative mx-auto max-w-6xl px-5 py-12 sm:px-6 sm:py-16"
-    >
-      <div class="bp-reveal mx-auto max-w-3xl text-center">
-        <div
-          class="inline-flex items-center gap-2 rounded-full bg-sky-500/12 px-3.5 py-1 text-xs font-semibold text-sky-600 dark:text-sky-300"
-        >
-          <Users class="h-3.5 w-3.5" />
-          <span>WHY BUBBLEPILOT</span>
-        </div>
-        <h2 class="bp-section-h2 mt-4 text-slate-900 dark:text-white">
-          全家共用，一个聊天入口
-        </h2>
-        <p class="bp-lead mt-3">
-          家人在群里说出需求，你在后台选择连接的服务和每个群的权限。
-        </p>
-      </div>
-
-      <div class="mt-12 grid gap-5 lg:grid-cols-12">
-        <div
-          v-for="(item, idx) in fivePillars"
-          :key="item.title"
-          class="bp-reveal bp-card bp-card-interactive rounded-3xl p-6 sm:p-7"
-          :class="item.span"
-          :data-delay="idx * 75"
-        >
-          <div class="flex items-center justify-between">
-            <div
-              class="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br"
-              :class="item.accent"
-            >
-              <component :is="item.icon" class="h-5 w-5" />
-            </div>
-            <span
-              class="font-mono text-[10px] font-bold tracking-widest text-slate-400 dark:text-slate-500"
-            >
-              {{ item.tag }}
-            </span>
-          </div>
-          <h3 class="bp-card-h3 mt-5 text-slate-900 dark:text-white">
-            {{ item.title }}
-          </h3>
-          <p class="mt-2.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-            {{ item.desc }}
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============================================================
-         3. AUTHENTIC iOS iMESSAGE SCENARIO SHOWCASE (CAROUSEL)
-         ============================================================ -->
-    <section
-      id="scenarios"
-      class="relative mx-auto max-w-6xl px-5 py-12 sm:px-6 sm:py-16"
-    >
-      <div class="bp-reveal mx-auto mb-6 max-w-3xl text-center">
-        <div
-          class="inline-flex items-center gap-2 rounded-full bg-emerald-500/12 px-3.5 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-300"
-        >
-          <MessageCircle class="h-3.5 w-3.5" />
-          <span>iMessage 场景演示</span>
-        </div>
-        <h2 class="bp-section-h2 mt-4 text-slate-900 dark:text-white">
-          看看小泡在群里怎么帮忙
-        </h2>
-        <p class="bp-lead mt-3">
-          <span class="scene-hint">向下滚动</span><span class="swipe-hint">左右滑动</span>或点选标签，看看每段示例对话背后发生了什么。
-        </p>
-      </div>
-
+    <section id="scenarios" class="chapter">
+      <header class="heading bp-reveal">
+        <div><span>使用场景</span><h2>和小泡聊聊看</h2></div>
+        <p><span class="scene-hint">向下滚动</span><span class="swipe-hint">左右滑动</span>，从五段示例对话里，<br />看看一句话背后发生了什么。</p>
+      </header>
       <ScenarioShowcase />
     </section>
 
-    <!-- ============================================================
-         4. 5-STEP AUTOMATION + ARCHITECTURE TOPOLOGY + DATA CHARTS
-         ============================================================ -->
-    <section class="relative mx-auto max-w-6xl px-5 py-12 sm:px-6 sm:py-16">
-      <div class="bp-reveal mx-auto mb-12 max-w-3xl text-center">
-        <div
-          class="inline-flex items-center gap-2 rounded-full bg-indigo-500/12 px-3.5 py-1 text-xs font-semibold text-indigo-600 dark:text-indigo-300"
-        >
-          <Database class="h-3.5 w-3.5" />
-          <span>END-TO-END ARCHITECTURE &amp; METRICS</span>
-        </div>
-        <h2 class="bp-section-h2 mt-4 text-slate-900 dark:text-white">
-          一条消息怎样变成回复
-        </h2>
-        <p class="bp-lead mt-3">
-          从收到消息到发回结果，五个步骤都能追踪。下方图表使用模拟数据。
-        </p>
+    <section id="why-bubblepilot" class="chapter">
+      <header class="heading bp-reveal">
+        <div><span>管理控制台</span><h2>家人发消息，你定规则</h2></div>
+        <p>编排工作流，查看每次回复的过程，<br />也能随时调整记忆与权限。</p>
+      </header>
+      <div class="console-frame bp-reveal">
+        <DashboardCarousel />
       </div>
-
-      <ArchitectureAndCharts />
+      <details class="architecture">
+        <summary>一条消息怎样变成回复？<span>查看流程与示例指标<ChevronDown /></span></summary>
+        <ArchitectureAndCharts />
+      </details>
     </section>
 
-    <!-- ============================================================
-         5. INTERACTIVE TRI-COLOR HARD PERMISSION MATRIX
-         ============================================================ -->
-    <section
-      id="permissions"
-      class="relative mx-auto max-w-6xl px-5 py-12 sm:px-6 sm:py-16"
-    >
-      <div class="bp-reveal">
-        <PermissionMatrixPreview />
+    <section id="permissions" class="chapter">
+      <header class="heading bp-reveal">
+        <div><span>插件与权限</span><h2>接入你在用的服务</h2></div>
+        <p>点开图标，查看对应的配置教程。<br />每个聊天可以有自己的授权范围。</p>
+      </header>
+      <div class="apps bp-reveal">
+        <a v-for="item in plugins" :key="item.name" :href="withBase('/guide/' + item.path)" :style="{ '--color': item.color }">
+          <span><component :is="item.icon" /></span>
+          <strong>{{ item.name }}</strong>
+          <small>{{ item.action }} <ArrowUpRight /></small>
+        </a>
       </div>
+      <div class="bp-reveal"><PermissionMatrixPreview /></div>
     </section>
 
-    <!-- ============================================================
-         6. COMPARISON TABLE: BUBBLEPILOT vs BIG-TECH CLOUD AGENTS
-         ============================================================ -->
-    <section class="relative mx-auto max-w-6xl px-5 py-14 sm:px-6 sm:py-20">
-      <div class="bp-reveal bp-card overflow-hidden rounded-3xl p-6 sm:p-8">
-        <div class="max-w-2xl">
-          <div
-            class="inline-flex items-center gap-2 rounded-full bg-violet-500/12 px-3 py-1 text-xs font-semibold text-violet-600 dark:text-violet-300"
-          >
-            <span>VS CLOUD AGENTS</span>
-          </div>
-          <h2 class="bp-section-h2 mt-3 !text-2xl sm:!text-3xl text-slate-900 dark:text-white">
-            自托管需要考虑什么？
-          </h2>
-          <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">
-            自托管让你自己决定服务和数据的存放位置。使用外部模型时，请先确认哪些消息和附件会发送给服务商。
-          </p>
-        </div>
-
-        <div class="mt-6 overflow-x-auto">
-          <table class="bp-comparison w-full min-w-[640px] border-collapse text-left text-sm">
-            <thead>
-              <tr
-                class="border-b border-slate-200/80 text-xs uppercase tracking-wider text-slate-500 dark:border-white/10 dark:text-slate-400"
-              >
-                <th class="w-1/5 py-3 pr-4 font-semibold">对比维度</th>
-                <th class="w-2/5 px-4 py-3 font-semibold">常见云端助手</th>
-                <th class="w-2/5 py-3 pl-4 font-semibold text-sky-600 dark:text-sky-400">
-                  BubblePilot（本地私有部署）
-                </th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-200/60 dark:divide-white/[0.07]">
-              <tr v-for="row in comparisonRows" :key="row.dimension">
-                <td class="py-4 pr-4 font-semibold text-slate-900 dark:text-white">
-                  {{ row.dimension }}
-                </td>
-                <td class="px-4 py-4 text-slate-500 dark:text-slate-400">
-                  <div class="flex items-start gap-2">
-                    <span>{{ row.cloud }}</span>
-                  </div>
-                </td>
-                <td class="py-4 pl-4 font-medium text-slate-800 dark:text-slate-100">
-                  <div class="flex items-start gap-2">
-                    <Check class="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
-                    <span>{{ row.bp }}</span>
-                  </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+    <section class="chapter questions bp-reveal">
+      <div class="heading"><div><span>常见问题</span><h2>开始之前</h2></div></div>
+      <div>
+        <details v-for="question in questions" :key="question.title">
+          <summary>{{ question.title }}<Plus /></summary>
+          <p>{{ question.text }}</p>
+          <a :href="withBase('/guide/' + question.link)">{{ question.more }} <ArrowRight /></a>
+        </details>
       </div>
     </section>
 
-    <!-- ============================================================
-         7. QUICKSTART DEPLOY CTA
-         ============================================================ -->
-    <section class="relative mx-auto max-w-5xl px-5 pt-10 pb-24 sm:px-6">
-      <div
-        class="bp-reveal bp-card overflow-hidden rounded-3xl border-sky-400/25 p-7 sm:p-10"
-      >
-        <div class="grid items-center gap-8 lg:grid-cols-12">
-          <div class="lg:col-span-5">
-            <h2 class="bp-section-h2 !text-2xl sm:!text-3xl text-slate-900 dark:text-white">
-              部署你的家庭 AI 助手
-            </h2>
-            <p class="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-              准备好运行 BlueBubbles 的 Mac，以及安装了 Docker Compose 的 NAS 或 Linux 服务器。部署指南包含可复制给 AI 助手的配置提示词。
-            </p>
-            <div class="mt-6 flex flex-wrap gap-3">
-              <a :href="withBase('/guide/quickstart')" class="bp-btn-primary !py-2.5 !px-5">
-                <span>完整部署指南</span>
-                <ArrowRight class="h-4 w-4" />
-              </a>
-              <a
-                :href="withBase('/guide/smart-home-and-media')"
-                class="bp-btn-secondary !py-2.5 !px-5"
-              >
-                <span>家居与影音库教程</span>
-              </a>
-            </div>
+    <section class="outro">
+      <img :src="withBase('/night.webp')" loading="lazy" alt="" />
+      <div class="chapter">
+        <div>
+          <h2>让小泡加入家庭群</h2>
+          <p>从第一条 iMessage 开始。部署指南里也准备了<br class="wide" />可以直接复制给 AI 助手的配置提示词。</p>
+          <a :href="withBase('/guide/quickstart')">打开部署指南 <ArrowRight /></a>
+        </div>
+        <div class="terminal">
+          <div>
+            <span>01 &nbsp; 初始化项目</span>
+            <button type="button" @click="copySnippet" aria-live="polite">
+              <Check v-if="copyState === '已复制'" /><Copy v-else />{{ copyState }}
+            </button>
           </div>
-
-          <div class="lg:col-span-7">
-            <div
-              class="overflow-hidden rounded-2xl border border-slate-800 bg-[#060914] text-slate-100 shadow-2xl"
-            >
-              <div
-                class="flex items-center justify-between border-b border-white/10 px-4 py-2.5 text-xs text-slate-400"
-              >
-                <span class="font-mono">Docker Compose 快速启动</span>
-                <button
-                  type="button"
-                  class="inline-flex cursor-pointer items-center gap-1.5 rounded-md !px-2.5 !py-1 text-xs text-slate-300 transition hover:bg-white/10 hover:text-white"
-                  @click="copyQuickstart"
-                >
-                  <Check v-if="copied" class="h-3.5 w-3.5 text-emerald-400" />
-                  <Copy v-else class="h-3.5 w-3.5" />
-                  <span>{{ copied ? "已复制" : "复制" }}</span>
-                </button>
-              </div>
-              <pre
-                class="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-sky-100"
-              ><code>{{ quickstartSnippet }}</code></pre>
-            </div>
-          </div>
+          <pre><code>{{ snippet }}</code></pre>
+          <p>下一步，按指南填写 .env 并启动 Docker Compose。</p>
         </div>
       </div>
     </section>
   </div>
 </template>
+
+<style scoped>
+.reading-line { position: fixed; inset: 0 0 auto; height: 2px; z-index: 60; background: #1581ed; pointer-events: none; transform-origin: left; }
+.chapter { max-width: 1160px; margin: auto; padding: clamp(64px, 8vw, 130px) 32px 0; }
+.heading, summary, .terminal > div { display: flex; justify-content: space-between; }
+.heading { margin-bottom: 42px; gap: 24px; align-items: end; }
+.heading > div > span { display: block; margin-bottom: 13px; color: var(--vp-c-brand-1); font-size: 16px; font-weight: 650; }
+h2 { margin: 0; font-size: clamp(36px, 3.6vw, 55px); font-weight: 740; line-height: 1.18; letter-spacing: -.038em; text-wrap: balance; }
+.heading p, .questions p, .outro p { color: var(--bp-text-muted); line-height: 1.8; font-size: 16px; }
+#scenarios .heading { margin-bottom: 20px; }
+.console-frame {
+  padding: clamp(20px, 3vw, 40px);
+  border-radius: 36px;
+  background: radial-gradient(ellipse at 90% 8%, #f1e7ff, transparent 45%), linear-gradient(125deg,#d7ecff,#b2c8f5 55%,#d2e3ff);
+}
+.dark .console-frame { background: linear-gradient(125deg,#182a48,#283c63 55%,#25244b); }
+summary { cursor: pointer; list-style: none; font-size: 18px; font-weight: 600; align-items: center; gap: 18px; padding: 24px 0; }
+summary::-webkit-details-marker { display: none; }
+summary svg { flex: none; width: 21px; transition: transform .25s; }
+.architecture summary { padding-inline: 12px; }
+.architecture summary span, .questions a, .outro a, .terminal button, .apps small { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; }
+.architecture summary span, .questions a { color: var(--vp-c-brand-1); }
+.architecture[open] summary svg { transform: rotate(180deg); }
+.apps { display: grid; grid-template-columns: repeat(6,1fr); gap: 14px; margin: 48px 0; }
+.apps a { display: grid; justify-items: center; gap: 7px; padding-block: 10px; border-radius: 16px; }
+.apps span {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, color-mix(in srgb,var(--color),white 30%),var(--color) 75%);
+  box-shadow: inset 0 1px 3px #ffffff96, inset 0 -3px 6px #0001, 0 8px 22px -8px color-mix(in srgb, var(--color) 55%, transparent);
+  border-radius: 25%;
+  width: 68px;
+  aspect-ratio: 1;
+  margin-bottom: 9px;
+  transition: transform .32s cubic-bezier(.2,.85,.2,1.4);
+}
+.apps span svg { color: white; stroke-width: 1.8; width: 53%; height: 53%; }
+.apps strong { font-size: 15px; }
+.apps small { color: var(--bp-text-muted); font-size: 13px; gap: 3px; }
+.apps small svg { width: 13px; height: 13px; }
+.apps a:hover span { transform: translateY(-6px) rotate(-5deg); }
+.apps a:hover small, .questions a:hover { color: var(--vp-c-brand-1); }
+.questions, .outro .chapter { display: grid; grid-template-columns: 2fr 3fr; gap: 48px; }
+.questions { padding-bottom: clamp(70px, 9vw, 140px); }
+.questions .heading { align-items: start; }
+.questions details { border-top: 1px solid var(--bp-border); }
+.questions details:last-child { border-bottom: 1px solid var(--bp-border); }
+.questions details[open] svg { transform: rotate(45deg); }
+.questions a { margin: 14px 0 24px; font-weight: 600; }
+.questions a svg, .outro svg { width: 17px; height: 17px; }
+.questions details[open] a svg { transform: none; }
+.outro { position: relative; isolation: isolate; overflow: hidden; margin: 0 clamp(12px, 1.55vw, 30px); border-radius: 30px; color: white; background: #0b1e43; }
+.outro img { position: absolute; width: 100%; height: 100%; object-position: 50% 72%; object-fit: cover; z-index: -2; }
+.outro::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg,#071836dc,#12224949); }
+.outro .chapter { padding-block: clamp(80px, 8vw, 130px); align-items: center; grid-template-columns: 1fr 1.1fr; }
+.outro h2 { font-size: clamp(30px,3vw,44px); }
+.outro p { margin: 16px 0 24px; color: #ecf6ff; }
+.outro a { background: white; color: #102749; padding: 13px 22px; font-weight: 650; border-radius: 32px; }
+.terminal { background: #07162cbc; backdrop-filter: blur(22px); border: 1px solid #ffffff38; border-radius: 20px; min-width: 0; font-size: 13px; }
+.terminal > div { align-items: center; padding: 8px 18px; border-bottom: 1px solid #ffffff25; }
+.terminal button { color: white; min-height: 38px; cursor: pointer; }
+.terminal pre { padding: 22px 18px 8px; font-size: 13px; line-height: 1.9; white-space: pre-wrap; overflow-wrap: anywhere; color: #d7f7ff; }
+.terminal p { margin: 10px 18px 20px; color: #bfd1df; font-size: 13px; }
+@media(max-width: 850px) {
+  .apps { grid-template-columns: repeat(3,1fr); }
+  .outro .chapter, .questions { grid-template-columns: 1fr; gap: 32px; }
+  .questions .heading { margin: 0; }
+  .wide { display: none; }
+}
+@media(max-width: 740px) {
+  .chapter { padding-inline: 20px; }
+  .heading { flex-direction: column; align-items: start; gap: 12px; margin-bottom: 28px; }
+  .heading br { display: none; }
+  .heading p { font-size: 14px; }
+  .heading > div > span { font-size: 14px; margin-bottom: 8px; }
+  h2 { font-size: clamp(27px,7vw,36px); }
+  .console-frame { padding: 0; background: transparent; }
+  .architecture summary { padding-inline: 0; align-items: start; flex-direction: column; gap: 4px; }
+  .apps { margin: 24px 0; gap: 12px 4px; }
+  .apps span { width: 50px; }
+  .apps strong { font-size: clamp(11px,2.95vw,14px); letter-spacing: -.03em; }
+  .apps small { font-size: 12px; }
+  summary { font-size: 16px; }
+  .outro .chapter { padding-block: 50px; }
+  .terminal pre { font-size: 12px; }
+}
+@media(max-width: 365px) { .apps { grid-template-columns: repeat(2,1fr); } }
+</style>

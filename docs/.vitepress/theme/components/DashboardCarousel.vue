@@ -74,15 +74,15 @@ const slides: SlideMeta[] = [
     id: "permissions",
     tab: "权限",
     url: "bubblepilot.local / plugins / authorizations",
-    badge: "代码硬拦截 · 04 / 04",
+    badge: "授权策略 · 04 / 04",
     title: "按聊天分配插件权限",
     subtitle:
       "允许家人在群里查片和订阅，把删除影片的权限留给管理员私聊。",
     bullets: [
       "三色风险分层批量授权",
       "默认规则继承 + 单聊特例覆盖",
-      "Schema 物理裁剪防提示词注入",
-      "中途撤权立即 403 熔断并审计",
+      "Schema 过滤未授权工具",
+      "撤销授权后拦截并记录",
     ],
   },
 ];
@@ -208,12 +208,12 @@ onBeforeUnmount(() => {
         </div>
 
         <div class="flex items-center gap-1.5">
-          <span class="mr-1 hidden font-mono text-[11px] text-slate-400 sm:inline">
-            支持左右滑动
+          <span class="mr-1 text-xs text-slate-500 dark:text-slate-400">
+            示例数据
           </span>
           <button
             type="button"
-            class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-sky-400 hover:text-slate-900 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
+            class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-sky-400 hover:text-slate-900 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
             aria-label="上一页"
             @click="scrollToSlide(activeIndex - 1)"
           >
@@ -221,7 +221,7 @@ onBeforeUnmount(() => {
           </button>
           <button
             type="button"
-            class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-sky-400 hover:text-slate-900 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
+            class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-sky-400 hover:text-slate-900 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
             aria-label="下一页"
             @click="scrollToSlide(activeIndex + 1)"
           >
@@ -258,6 +258,7 @@ onBeforeUnmount(() => {
                 v-for="(slide, idx) in slides"
                 :key="slide.id"
                 type="button"
+                :aria-pressed="idx === activeIndex"
                 class="flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2.5 text-left font-medium transition"
                 :class="
                   idx === activeIndex
@@ -322,7 +323,7 @@ onBeforeUnmount(() => {
                   <div class="text-[11px] text-slate-500 dark:text-slate-400">活跃插件工具</div>
                   <div class="mt-1 text-2xl font-extrabold text-slate-900 dark:text-white">39</div>
                   <div class="mt-0.5 text-[11px] font-medium text-amber-600 dark:text-amber-300">
-                    0 待复核 · 硬隔离
+                    0 项待复核
                   </div>
                 </div>
                 <div
@@ -330,7 +331,7 @@ onBeforeUnmount(() => {
                 >
                   <div class="text-[11px] text-slate-500 dark:text-slate-400">平均首字响应</div>
                   <div class="mt-1 text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">1.2s</div>
-                  <div class="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">多路由降级护航</div>
+                  <div class="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">支持备用模型</div>
                 </div>
               </div>
 
@@ -571,7 +572,7 @@ onBeforeUnmount(() => {
                   class="flex items-center gap-2 rounded-xl border border-sky-500/25 bg-sky-500/10 px-3.5 py-2.5 text-sky-800 dark:text-sky-200"
                 >
                   <ShieldCheck class="h-4 w-4 shrink-0 text-sky-600 dark:text-sky-400" />
-                  <span>跨群物理隔离 · 版本 Diff 一键回滚</span>
+                  <span>跨群隔离 · 版本 Diff 一键回滚</span>
                 </div>
               </div>
             </div>

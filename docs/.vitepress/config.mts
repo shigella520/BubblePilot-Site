@@ -36,9 +36,9 @@ export default defineConfig({
     logo: "/bubblepilot-icon.png",
     siteTitle: "BubblePilot",
     nav: [
-      { text: "功能概览", link: "/#why-bubblepilot" },
       { text: "使用场景", link: "/#scenarios" },
-      { text: "权限与插件", link: "/#permissions" },
+      { text: "控制台", link: "/#why-bubblepilot" },
+      { text: "插件与权限", link: "/#permissions" },
       { text: "快速部署", link: "/guide/quickstart" },
       { text: "使用文档", link: "/guide/" },
     ],

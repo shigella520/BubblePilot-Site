@@ -15,10 +15,10 @@ export interface AgentPromptPreset {
 export const agentPrompts: Record<AgentPromptPreset["id"], AgentPromptPreset> = {
   quickstart: {
     id: "quickstart",
-    title: "BubblePilot 首次全自动部署提示词（安全隔离凭据）",
-    badge: "推荐 · AI 一键代配",
+    title: "首次部署 BubblePilot",
+    badge: "AI 配置助手",
     description:
-      "将模板中的虚构服务器地址、域名与 BlueBubbles 内网地址替换为你的真实环境后发送给 Codex / Claude Code；涉及真实密码与 API Key 时会自动暂停让你在受控终端输入。",
+      "复制后替换示例服务器、域名和 BlueBubbles 内网地址。请勿把密码或 API Key 填进提示词。",
     prompt: `请帮我把 BubblePilot 部署到下面的服务器。先阅读仓库里的 AGENTS.md、README.md、doc/部署与运维.md 和 .env.example，先给出执行计划并检查缺失信息，确认后再动手。
 
 服务器信息（请替换为你的真实值）：
