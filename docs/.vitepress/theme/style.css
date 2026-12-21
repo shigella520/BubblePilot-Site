@@ -106,19 +106,19 @@ html:not(.dark) .VPNavBar:not(.home.top) {
 .bp-home-root .bp-hero-h1 {
   font-size: clamp(2rem, 5.2vw, 4.35rem);
   font-weight: 800;
-  line-height: 1.1;
+  line-height: 1.16;
   letter-spacing: -0.032em;
   text-wrap: balance;
-  margin: 0;
+  margin-bottom: 0;
 }
 
 .bp-home-root .bp-section-h2 {
   font-size: clamp(1.75rem, 3.2vw, 2.75rem);
   font-weight: 800;
-  line-height: 1.18;
+  line-height: 1.25;
   letter-spacing: -0.028em;
   text-wrap: balance;
-  margin: 0;
+  margin-bottom: 0;
 }
 
 .bp-home-root .bp-card-h3 {
@@ -126,7 +126,7 @@ html:not(.dark) .VPNavBar:not(.home.top) {
   font-weight: 700;
   line-height: 1.35;
   letter-spacing: -0.015em;
-  margin: 0;
+  margin-bottom: 0;
 }
 
 .bp-home-root .bp-lead {
@@ -146,7 +146,7 @@ html:not(.dark) .VPNavBar:not(.home.top) {
   font-weight: 600;
   color: #ffffff !important;
   text-decoration: none !important;
-  background: linear-gradient(135deg, #0071e3 0%, #0a84ff 100%);
+  background: linear-gradient(135deg, #0068d6, #0071e3);
   box-shadow:
     0 12px 28px -10px rgba(0, 113, 227, 0.5),
     inset 0 1px 0 rgba(255, 255, 255, 0.28);
@@ -343,57 +343,6 @@ html:not(.dark) .VPNavBar:not(.home.top) {
   animation: bp-bubble-pop 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Authentic Dual-Theme iOS 18 iMessage Bubble Tails */
-.imsg-tail-out {
-  position: relative;
-}
-.imsg-tail-out::after {
-  content: "";
-  position: absolute;
-  right: -6px;
-  bottom: 0;
-  width: 14px;
-  height: 16px;
-  background: #0a84ff;
-  border-bottom-left-radius: 12px 10px;
-}
-.imsg-tail-out::before {
-  content: "";
-  position: absolute;
-  right: -12px;
-  bottom: 0;
-  width: 12px;
-  height: 18px;
-  background: var(--imsg-canvas);
-  border-bottom-left-radius: 10px;
-  z-index: 1;
-}
-
-.imsg-tail-in {
-  position: relative;
-}
-.imsg-tail-in::after {
-  content: "";
-  position: absolute;
-  left: -6px;
-  bottom: 0;
-  width: 14px;
-  height: 16px;
-  background: var(--imsg-in-bg);
-  border-bottom-right-radius: 12px 10px;
-}
-.imsg-tail-in::before {
-  content: "";
-  position: absolute;
-  left: -12px;
-  bottom: 0;
-  width: 12px;
-  height: 18px;
-  background: var(--imsg-canvas);
-  border-bottom-right-radius: 10px;
-  z-index: 1;
-}
-
 /* Table reset inside HomePage */
 .bp-home-root table {
   display: table;
@@ -471,4 +420,55 @@ html:not(.dark) .VPNavBar:not(.home.top) {
 .vp-doc div[class*="language-"] {
   border-radius: 14px;
   border: 1px solid var(--bp-border);
+}
+
+.bp-home-root .bp-lead { text-wrap: pretty; }
+.bp-home-root .bp-card-h3 { text-wrap: pretty; }
+.bp-home-root .bp-tab-pill { line-height: 1.45; }
+.swipe-hint { display: none; }
+@media (max-width: 899px), (max-height: 509px) {
+  .scene-hint { display: none; }
+  .swipe-hint { display: inline; }
+}
+
+@media (max-width: 639px) {
+  .bp-home-root .bp-hero-h1 { font-size: clamp(30px, 9.5vw, 44px); }
+  .bp-home-root .bp-section-h2 { font-size: clamp(24px, 6vw, 28px); }
+  .bp-hero-actions { gap: 10px; }
+  .bp-home-root .bp-hero-actions a { padding: 12px clamp(10px, 4vw, 22px); font-size: 14px; }
+  .bp-home-root .dashboard-tabs .bp-tab-pill { padding: 10px clamp(9px, 3.6vw, 18px); }
+  .dashboard .bp-snap-slide:first-child .grid-cols-2 > div { padding: 10px; }
+  .dashboard .bp-snap-slide:nth-child(3) .font-mono { line-height: 1.4; }
+  .dashboard .bp-snap-slide:nth-child(4) .grid-cols-4 {
+    padding: 12px 8px;
+    gap: 4px;
+    text-align: center;
+  }
+  .dashboard .bp-snap-slide:nth-child(4) .grid-cols-4 > .flex { flex-direction: column; }
+  .vp-doc table { display: block; overflow-x: auto; }
+  .vp-doc td, .vp-doc th { padding: 10px; min-width: 6em; }
+  .vp-doc td code { overflow-wrap: anywhere; }
+  .bp-home-root table, .bp-home-root tbody, .bp-home-root tr, .bp-home-root td {
+    display: block;
+    min-width: 0;
+  }
+  .bp-home-root thead { display: none; }
+  .bp-home-root tbody tr { padding: 12px 0; }
+  .bp-home-root tbody td { padding: 4px 0; }
+  .bp-home-root tbody td:first-child { font-weight: 650; }
+  .bp-comparison td:not(:first-child)::before { display: block; font-size: 12px; font-weight: 600; }
+  .bp-comparison td:nth-child(2)::before { content: "常见云端助手"; }
+  .bp-comparison td:nth-child(3)::before { content: "BubblePilot"; color: var(--vp-c-brand-1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html, .bp-snap-track { scroll-behavior: auto; }
+  .bp-home-root *, .bp-flow-line {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 860px) {
+  .VPNavBar .DocSearch-Button .DocSearch-Button-Keys { display: none; }
 }

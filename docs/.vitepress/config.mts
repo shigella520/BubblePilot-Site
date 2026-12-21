@@ -31,10 +31,12 @@ export default defineConfig({
     plugins: [tailwindcss()],
   },
   themeConfig: {
+    returnToTopLabel: "返回顶部",
+    sidebarMenuLabel: "目录",
     logo: "/bubblepilot-icon.png",
     siteTitle: "BubblePilot",
     nav: [
-      { text: "核心卖点", link: "/#why-bubblepilot" },
+      { text: "功能概览", link: "/#why-bubblepilot" },
       { text: "使用场景", link: "/#scenarios" },
       { text: "权限与插件", link: "/#permissions" },
       { text: "快速部署", link: "/guide/quickstart" },
@@ -96,7 +98,7 @@ export default defineConfig({
     darkModeSwitchTitle: "切换到深色模式",
     lastUpdatedText: "最后更新于",
     footer: {
-      message: "基于 MIT 协议开源 · 100% 本地私有部署，数据只属于你自己",
+      message: "MIT 开源 · 支持自托管",
       copyright: "Copyright © 2026 BubblePilot",
     },
   },

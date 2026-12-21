@@ -28,7 +28,7 @@ const steps = [
   {
     num: "03",
     en: "MEMORY & AUTH",
-    title: "记忆与算权",
+    title: "记忆与授权",
     desc: "前缀注入隔离长期记忆，代码层按聊天物理裁剪未授权工具。",
     icon: ShieldCheck,
   },
@@ -101,13 +101,13 @@ const hoveredSlice = ref<number | null>(null);
               <span>LOCAL-FIRST TOPOLOGY</span>
             </div>
             <h3 class="bp-card-h3 mt-1 text-slate-900 dark:text-white">
-              全链路数据留在自家内网：从 iMessage 到家庭服务
+              从 iMessage 到家庭服务
             </h3>
           </div>
           <span
             class="rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 font-mono text-xs text-emerald-600 dark:text-emerald-300"
           >
-            PostgreSQL 16 权威库 · 零第三方托管
+            PostgreSQL 16 · 自托管
           </span>
         </div>
 
@@ -207,7 +207,7 @@ const hoveredSlice = ref<number | null>(null);
               SCENARIO BREAKDOWN
             </div>
             <h3 class="bp-card-h3 mt-1 text-slate-900 dark:text-white">
-              典型自托管家庭实例调用分布
+              插件调用分布示例
             </h3>
           </div>
           <Activity class="h-4 w-4 text-slate-400" />
@@ -247,16 +247,19 @@ const hoveredSlice = ref<number | null>(null);
                 {{ hoveredSlice !== null ? `${donutSlices[hoveredSlice]!.pct}%` : "100%" }}
               </span>
               <span class="text-[11px] text-slate-500 dark:text-slate-400">
-                {{ hoveredSlice !== null ? "该类占比" : "内网闭环" }}
+                {{ hoveredSlice !== null ? "该类占比" : "全部调用" }}
               </span>
             </div>
           </div>
 
           <div class="w-full space-y-2.5 text-xs">
-            <div
+            <button type="button"
+              @focus="hoveredSlice = idx"
+              @blur="hoveredSlice = null"
+              @click="hoveredSlice = idx"
               v-for="(slice, idx) in donutSlices"
               :key="slice.label"
-              class="flex cursor-pointer items-center justify-between rounded-xl border border-transparent px-3 py-2 transition"
+              class="flex w-full cursor-pointer items-center justify-between rounded-xl border border-transparent px-3 py-2 transition"
               :class="
                 hoveredSlice === idx
                   ? 'border-sky-400/30 bg-sky-500/10'
@@ -267,7 +270,7 @@ const hoveredSlice = ref<number | null>(null);
             >
               <span class="flex items-center gap-2 text-slate-700 dark:text-slate-200">
                 <span
-                  class="h-2.5 w-2.5 rounded-full"
+                  class="h-2.5 w-2.5 shrink-0 rounded-full"
                   :style="{ backgroundColor: slice.color }"
                 />
                 <span>{{ slice.label }}</span>
@@ -275,7 +278,7 @@ const hoveredSlice = ref<number | null>(null);
               <span class="font-mono font-bold text-slate-900 dark:text-white">
                 {{ slice.pct }}%
               </span>
-            </div>
+            </button>
           </div>
         </div>
       </div>
@@ -287,28 +290,28 @@ const hoveredSlice = ref<number | null>(null);
             COST &amp; RELIABILITY
           </div>
           <h3 class="bp-card-h3 mt-1 text-slate-900 dark:text-white">
-            前缀缓存冻结 + 纯压缩反思带来的效率提升
+            缓存与模型切换示例
           </h3>
           <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            对比未优化长上下文方案，按典型活跃群聊实测基准归一化展示：
+            这些数值用于说明指标含义，实际表现取决于模型、网络与聊天内容。
           </p>
         </div>
 
         <div class="mt-6 space-y-4 text-xs">
           <div>
             <div class="mb-1.5 flex justify-between font-medium">
-              <span class="text-slate-700 dark:text-slate-200">Prompt Cache 命中率（冻结记忆前缀 + 稳定工具表）</span>
+              <span class="text-slate-700 dark:text-slate-200">提示词缓存命中率</span>
               <span class="font-mono font-bold text-emerald-500">92.4%</span>
             </div>
             <div class="h-3 overflow-hidden rounded-full bg-slate-200/70 dark:bg-white/10">
-              <div class="h-full w-[92%] rounded-full bg-gradient-to-r from-sky-500 to-emerald-400" />
+              <div class="h-full w-[92.4%] rounded-full bg-gradient-to-r from-sky-500 to-emerald-400" />
             </div>
           </div>
 
           <div>
             <div class="mb-1.5 flex justify-between font-medium">
-              <span class="text-slate-700 dark:text-slate-200">超字数纯压缩重试 Token 节省（无原始聊天记录重塞）</span>
-              <span class="font-mono font-bold text-sky-500">-64% Tokens</span>
+              <span class="text-slate-700 dark:text-slate-200">记忆压缩重试节省的 Token</span>
+              <span class="font-mono font-bold text-sky-500">64%</span>
             </div>
             <div class="h-3 overflow-hidden rounded-full bg-slate-200/70 dark:bg-white/10">
               <div class="h-full w-[64%] rounded-full bg-gradient-to-r from-indigo-500 to-sky-400" />
@@ -317,18 +320,18 @@ const hoveredSlice = ref<number | null>(null);
 
           <div>
             <div class="mb-1.5 flex justify-between font-medium">
-              <span class="text-slate-700 dark:text-slate-200">主模型故障自动降级切换耗时（多 Provider 路由）</span>
-              <span class="font-mono font-bold text-amber-500">&lt; 0.8s 无感切备</span>
+              <span class="text-slate-700 dark:text-slate-200">切换备用模型耗时（以 1 秒为刻度）</span>
+              <span class="font-mono font-bold text-amber-500">0.8 s</span>
             </div>
             <div class="h-3 overflow-hidden rounded-full bg-slate-200/70 dark:bg-white/10">
-              <div class="h-full w-[88%] rounded-full bg-gradient-to-r from-amber-500 to-orange-400" />
+              <div class="h-full w-[80%] rounded-full bg-gradient-to-r from-amber-500 to-orange-400" />
             </div>
           </div>
 
           <div>
             <div class="mb-1.5 flex justify-between font-medium">
-              <span class="text-slate-700 dark:text-slate-200">敏感设备与未授权高危工具越权率（代码级硬拦截）</span>
-              <span class="font-mono font-bold text-emerald-500">0%（物理不可见）</span>
+              <span class="text-slate-700 dark:text-slate-200">未授权调用拦截比例</span>
+              <span class="font-mono font-bold text-emerald-500">100%</span>
             </div>
             <div class="h-3 overflow-hidden rounded-full bg-slate-200/70 dark:bg-white/10">
               <div class="h-full w-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400" />

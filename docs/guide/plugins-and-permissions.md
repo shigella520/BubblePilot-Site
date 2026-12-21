@@ -11,12 +11,12 @@ BubblePilot 采用 **声明式 MCP 插件 + 独立薄封装容器** 模式：应
 
 | 插件名称 | 核心能力 | 接入形态 | 配置复杂度 | 教程入口 |
 | --- | --- | --- | --- | --- |
-| **Home Assistant** | 查控局域网智能家居、实体黑名单硬隔离 | 薄封装适配容器 + Git 导入 | 中 | [智能家居与私人影音库](/guide/smart-home-and-media#1-home-assistant-智能家居) |
-| **MoviePilot** | 搜片、查 Jellyfin 库、订阅新片、后台删片清盘 | 薄封装适配容器 + Git 导入 | 中 | [智能家居与私人影音库](/guide/smart-home-and-media#2-moviepilot-私人影音库) |
-| **OpenSandbox** | 单次隔离容器跑 Python 脚本、解析附件、出图回传 | 独立沙箱服务 + 适配容器 | 较高（推荐用 AI 代配） | [沙箱、生图、ParrotBox 与网页抓取](/guide/advanced-plugins#1-opensandbox-隔离代码沙箱) |
-| **Image Gen** | 按需 AI 生图并以原生图片附件发回 iMessage | 薄封装适配容器 + 配额限流 | 中（附 AI 代配提示词） | [沙箱、生图、ParrotBox 与网页抓取](/guide/advanced-plugins#2-image-gen-独立生图插件) |
-| **ParrotBox** | 把长文日报/周报一键发布为带封面图与电台语音的分享页 | 独立服务 + 插件包导入 | 低～中 | [沙箱、生图、ParrotBox 与网页抓取](/guide/advanced-plugins#3-parrotbox-封面与电台语音分享页) |
-| **Firecrawl** | 按需抓取并提炼公网网页正文，补充联网搜索结果 | 纯远程 MCP（免部署容器） | 极简 | [沙箱、生图、ParrotBox 与网页抓取](/guide/advanced-plugins#4-firecrawl-远程网页抓取) |
+| **Home Assistant** | 只读查询设备状态与历史，过滤敏感实体 | 薄封装适配容器 + Git 导入 | 中 | [智能家居与私人影音库](/guide/smart-home-and-media#_1-home-assistant-智能家居) |
+| **MoviePilot** | 搜片、查 Jellyfin 库、订阅新片、后台删片清盘 | 薄封装适配容器 + Git 导入 | 中 | [智能家居与私人影音库](/guide/smart-home-and-media#_2-moviepilot-私人影音库) |
+| **OpenSandbox** | 单次隔离容器跑 Python 脚本、解析附件、出图回传 | 独立沙箱服务 + 适配容器 | 较高（推荐用 AI 代配） | [沙箱、生图、ParrotBox 与网页抓取](/guide/advanced-plugins#_1-opensandbox-隔离代码沙箱-进阶) |
+| **Image Gen** | 按需 AI 生图并以原生图片附件发回 iMessage | 薄封装适配容器 + 配额限流 | 中（附 AI 代配提示词） | [沙箱、生图、ParrotBox 与网页抓取](/guide/advanced-plugins#_2-image-gen-独立生图插件) |
+| **ParrotBox** | 把长文日报/周报一键发布为带封面图与电台语音的分享页 | 独立服务 + 插件包导入 | 低～中 | [沙箱、生图、ParrotBox 与网页抓取](/guide/advanced-plugins#_3-parrotbox-封面与电台语音分享页) |
+| **Firecrawl** | 按需抓取并提炼公网网页正文，补充联网搜索结果 | 纯远程 MCP（免部署容器） | 极简 | [沙箱、生图、ParrotBox 与网页抓取](/guide/advanced-plugins#_4-firecrawl-远程网页抓取-最简免容器) |
 
 ## 多维度三色硬权限怎么配最省心？
 

@@ -23,14 +23,14 @@ const scopes: { id: ScopeId; title: string; subtitle: string; badge: string }[] 
   {
     id: "family",
     title: "幸福小窝（家庭群）",
-    subtitle: "继承默认规则并叠加影音订阅与家居查控",
+    subtitle: "可订阅影片，家居状态只读",
     badge: "只读 + 写入",
   },
   {
     id: "owner",
     title: "管理员私聊",
-    subtitle: "完全覆盖，开放高危删片与页面撤回",
-    badge: "全量授权",
+    subtitle: "按需开放删片与分享页撤回",
+    badge: "含高危操作",
   },
 ];
 
@@ -46,18 +46,18 @@ const rows: PluginRow[] = [
   },
   {
     name: "Home Assistant 智能家居",
-    desc: "查温湿度与设备状态 / 开关白名单灯光家电",
+    desc: "查询温湿度、家电状态与历史记录",
     tiers: {
       default: { read: true, write: false, danger: false, note: "默认只读环境与状态，不可控制家电" },
-      family: { read: true, write: true, danger: false, note: "可控白名单灯光与空调，门锁与摄像头黑名单物理隔离" },
-      owner: { read: true, write: true, danger: false, note: "管理员完整查控（仍受适配器实体黑名单保护）" },
+      family: { read: true, write: false, danger: false, note: "可查灯光与空调状态，过滤门锁和摄像头" },
+      owner: { read: true, write: false, danger: false, note: "管理员也只能查询可见设备，不能操作开关" },
     },
   },
   {
     name: "OpenSandbox 代码沙箱",
     desc: "隔离容器内运行 Python 数据分析与图表生成",
     tiers: {
-      default: { read: true, write: true, danger: false, note: "无状态单次隔离容器，任务结束自动销毁" },
+      default: { read: true, write: false, danger: false, note: "仅开放只读工具" },
       family: { read: true, write: true, danger: false, note: "支持解析文件与生成图表回传家庭群" },
       owner: { read: true, write: true, danger: false, note: "支持完整附件解析与脚本计算" },
     },
@@ -66,7 +66,7 @@ const rows: PluginRow[] = [
     name: "ParrotBox 语音分享页",
     desc: "生成带 AI 封面图与电台朗读的公开分享页",
     tiers: {
-      default: { read: true, write: true, danger: false, note: "可生成日报/周报分享页，不可撤回旧页" },
+      default: { read: true, write: false, danger: false, note: "不允许生成或撤回分享页" },
       family: { read: true, write: true, danger: false, note: "支持生成家庭观影与行程语音播报页" },
       owner: { read: true, write: true, danger: true, note: "可重新生成封面/语音或一键撤回已发布页面" },
     },
@@ -89,13 +89,13 @@ const currentScopeMeta = computed(
           class="inline-flex items-center gap-2 rounded-full bg-emerald-500/12 px-3 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-300"
         >
           <Lock class="h-3.5 w-3.5" />
-          <span>100% 代码级硬拦截 · 非提示词约束</span>
+          <span>插件授权示例</span>
         </div>
         <h3 class="bp-card-h3 mt-3 !text-2xl text-slate-900 dark:text-white">
-          工作流 × 聊天 × 三级风险（读 / 写 / 高危）授权矩阵
+          同一个助手，不同聊天的权限
         </h3>
         <p class="mt-2 text-sm text-slate-600 dark:text-slate-300">
-          点击切换不同聊天，直观对比同一套 AI 角色在「家庭群」与「管理员私聊」下物理可见的工具边界。
+          切换聊天，看看小泡能读取哪些信息、执行哪些操作。
         </p>
       </div>
 
@@ -127,6 +127,7 @@ const currentScopeMeta = computed(
             ? 'border-sky-400/70 bg-sky-500/12 shadow-sm shadow-sky-500/15'
             : 'border-slate-200/80 bg-white/50 hover:border-sky-400/40 dark:border-white/10 dark:bg-white/[0.02]'
         "
+        :aria-pressed="scope.id === activeScope"
         @click="activeScope = scope.id"
       >
         <div class="flex items-center justify-between gap-2">
@@ -159,7 +160,7 @@ const currentScopeMeta = computed(
           >
             <th class="py-3 pr-4 font-semibold">插件模块</th>
             <th class="px-4 py-3 font-semibold">
-              三色权限状态（{{ currentScopeMeta.title }}）
+              权限（{{ currentScopeMeta.title }}）
             </th>
             <th class="py-3 pl-4 font-semibold">实际生效边界</th>
           </tr>
@@ -182,7 +183,7 @@ const currentScopeMeta = computed(
                   class="rounded px-2.5 py-0.5 text-[11px] font-bold transition-all"
                   :class="
                     row.tiers[activeScope].read
-                      ? 'bg-emerald-500 text-white'
+                      ? 'bg-emerald-700 text-white'
                       : 'bg-transparent text-slate-400 line-through dark:text-slate-600'
                   "
                 >
@@ -192,7 +193,7 @@ const currentScopeMeta = computed(
                   class="rounded px-2.5 py-0.5 text-[11px] font-bold transition-all"
                   :class="
                     row.tiers[activeScope].write
-                      ? 'bg-amber-500 text-white'
+                      ? 'bg-amber-400 text-amber-950'
                       : 'bg-transparent text-slate-400 line-through dark:text-slate-600'
                   "
                 >
@@ -202,7 +203,7 @@ const currentScopeMeta = computed(
                   class="rounded px-2.5 py-0.5 text-[11px] font-bold transition-all"
                   :class="
                     row.tiers[activeScope].danger
-                      ? 'bg-rose-500 text-white'
+                      ? 'bg-rose-600 text-white'
                       : 'bg-transparent text-slate-400 line-through dark:text-slate-600'
                   "
                 >

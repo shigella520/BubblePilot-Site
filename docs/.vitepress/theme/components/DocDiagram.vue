@@ -69,7 +69,7 @@ defineProps<{
         <g transform="translate(676, 91)">
           <rect width="180" height="42" rx="10" class="fill-amber-50 stroke-amber-400/60 dark:fill-[#231a0d]" />
           <text x="12" y="19" class="fill-amber-700 dark:fill-amber-300" font-size="11" font-weight="700">Home Assistant</text>
-          <text x="12" y="34" class="fill-slate-600 dark:fill-slate-400" font-size="9.5">查控家居 · 黑名单硬隔离</text>
+          <text x="12" y="34" class="fill-slate-600 dark:fill-slate-400" font-size="9.5">查询家居 · 黑名单硬隔离</text>
         </g>
         <g transform="translate(676, 140)">
           <rect width="180" height="42" rx="10" class="fill-emerald-50 stroke-emerald-400/60 dark:fill-[#0d231d]" />

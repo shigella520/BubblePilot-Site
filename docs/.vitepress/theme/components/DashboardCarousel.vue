@@ -27,12 +27,12 @@ interface SlideMeta {
 const slides: SlideMeta[] = [
   {
     id: "overview",
-    tab: "全局总览与图表",
+    tab: "总览",
     url: "bubblepilot.local / dashboard",
-    badge: "实时态势 · 01 / 04",
-    title: "消息归档、缓存命中与内网插件一屏掌控",
+    badge: "运行示例 · 01 / 04",
+    title: "查看消息、模型与插件状态",
     subtitle:
-      "PostgreSQL 权威数据驱动，实时观测 Prompt Cache 命中率、多模型路由状态与全部 MCP 容器健康。",
+      "对照七天的缓存命中率，检查模型响应和家庭服务的连接情况。",
     bullets: [
       "92.4% 前缀缓存命中率曲线",
       "家庭群 / 好友群活跃分布",
@@ -42,12 +42,12 @@ const slides: SlideMeta[] = [
   },
   {
     id: "workflow",
-    tab: "可视化工作流",
+    tab: "工作流",
     url: "bubblepilot.local / workflows / family-bot",
     badge: "节点编排 · 02 / 04",
-    title: "拖拽编排工作流，每一步执行都可追溯解释",
+    title: "追踪工作流的每一步",
     subtitle:
-      "从 BlueBubbles 入站去重、语音转写、记忆注入到 MCP 工具协同与幂等回复，节点轨迹清晰透明。",
+      "从消息去重、语音转写到工具调用，逐个节点检查耗时和结果。",
     bullets: [
       "统一消息信封幂等防重发",
       "支持语音转写与原生多模态识图",
@@ -57,12 +57,12 @@ const slides: SlideMeta[] = [
   },
   {
     id: "memory",
-    tab: "角色长期记忆",
+    tab: "记忆",
     url: "bubblepilot.local / automation / role-memory",
     badge: "透明可控 · 03 / 04",
-    title: "结构化 Markdown 记忆，防起哄、可锁定、一键回滚",
+    title: "管理每个群的独立记忆",
     subtitle:
-      "按聊天物理隔离沉淀长期偏好与跟进事项，85% 软目标自动纯压缩，支持管理员 [锁定] 硬保护。",
+      "查看偏好和待办，锁定重要约定。需要时可以回到之前的版本。",
     bullets: [
       "单聊与全局认知双层隔离",
       "玩梗起哄与跨群泄露自动拦截",
@@ -72,12 +72,12 @@ const slides: SlideMeta[] = [
   },
   {
     id: "permissions",
-    tab: "三色硬权限矩阵",
+    tab: "权限",
     url: "bubblepilot.local / plugins / authorizations",
     badge: "代码硬拦截 · 04 / 04",
-    title: "工作流 × 聊天 × 读/写/高危，未授权工具物理不可见",
+    title: "按聊天分配插件权限",
     subtitle:
-      "家庭群只给查片与订阅，高危删片仅在管理员私聊开放；调用前后实时查库复检，绝不靠提示词赌运气。",
+      "允许家人在群里查片和订阅，把删除影片的权限留给管理员私聊。",
     bullets: [
       "三色风险分层批量授权",
       "默认规则继承 + 单聊特例覆盖",
@@ -102,7 +102,7 @@ function scrollToSlide(idx: number) {
   if (el) {
     el.scrollTo({
       left: clamped * el.clientWidth,
-      behavior: "smooth",
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
     });
   }
 }
@@ -161,14 +161,15 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="mx-auto max-w-5xl">
+  <div class="dashboard mx-auto max-w-5xl">
     <!-- Single-row Apple Segmented Pill Navigation (no jagged multi-row wrap on iPhone) -->
-    <div class="no-scrollbar mb-6 flex items-center justify-start gap-2 overflow-x-auto pb-1 sm:justify-center">
+    <div class="dashboard-tabs mb-5 flex items-center justify-center gap-2">
       <button
         v-for="(slide, idx) in slides"
         :key="slide.id"
         type="button"
         class="bp-tab-pill"
+        :aria-pressed="idx === activeIndex"
         :class="{ 'is-active': idx === activeIndex }"
         @click="scrollToSlide(idx)"
       >
@@ -292,11 +293,11 @@ onBeforeUnmount(() => {
         <!-- Horizontal Scroll-Snap Slide Track (Uniform Fixed Height!) -->
         <div
           ref="trackRef"
-          class="bp-snap-track h-[460px] md:col-span-9 md:h-[430px]"
+          class="bp-snap-track h-[460px] md:col-span-9 lg:h-[430px]"
           @scroll="handleTrackScroll"
         >
           <!-- SLIDE 1: OVERVIEW + CHARTS -->
-          <div class="bp-snap-slide flex flex-col justify-center overflow-y-auto p-5 sm:p-6">
+          <div class="bp-snap-slide flex flex-col justify-center-safe overflow-y-auto p-3 sm:p-5 lg:p-6">
             <div class="space-y-4">
               <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 <div
@@ -341,10 +342,10 @@ onBeforeUnmount(() => {
                   <div class="flex items-center justify-between">
                     <div>
                       <div class="text-xs font-semibold text-slate-900 dark:text-white">
-                        7 日 Prompt Cache 命中率曲线
+                        7 日缓存命中率
                       </div>
                       <div class="text-[11px] text-slate-500 dark:text-slate-400">
-                        角色记忆前缀冻结 + 工具列表稳定
+                        固定记忆前缀与工具列表
                       </div>
                     </div>
                     <span
@@ -353,7 +354,7 @@ onBeforeUnmount(() => {
                       +18.6%
                     </span>
                   </div>
-                  <svg viewBox="0 0 360 116" class="mt-3 h-28 w-full">
+                  <svg viewBox="0 0 360 116" class="mt-3 h-20 w-full sm:h-28">
                     <defs>
                       <linearGradient id="bpCacheFillLight" x1="0" y1="0" x2="0" y2="1">
                         <stop offset="0%" stop-color="#0a84ff" stop-opacity="0.34" />
@@ -398,7 +399,7 @@ onBeforeUnmount(() => {
 
                 <!-- Inner LAN Adapters -->
                 <div
-                  class="rounded-2xl border border-slate-200/80 bg-[#f8f9fc] p-4 lg:col-span-5 dark:border-white/8 dark:bg-white/[0.03]"
+                  class="hidden lg:block rounded-2xl border border-slate-200/80 bg-[#f8f9fc] p-4 lg:col-span-5 dark:border-white/8 dark:bg-white/[0.03]"
                 >
                   <div class="text-xs font-semibold text-slate-900 dark:text-white">
                     局域网插件实时状态
@@ -451,7 +452,7 @@ onBeforeUnmount(() => {
           </div>
 
           <!-- SLIDE 2: VISUAL WORKFLOW CANVAS -->
-          <div class="bp-snap-slide flex flex-col justify-center overflow-y-auto p-5 sm:p-6">
+          <div class="bp-snap-slide flex flex-col justify-center-safe overflow-y-auto p-3 sm:p-5 lg:p-6">
             <div class="space-y-4">
               <div
                 class="rounded-2xl border border-slate-200/80 bg-[#f8f9fc] p-4 sm:p-5 dark:border-white/8 dark:bg-[#050814]"
@@ -506,7 +507,7 @@ onBeforeUnmount(() => {
                 </svg>
               </div>
 
-              <div class="grid grid-cols-3 gap-3 text-xs">
+              <div class="grid grid-cols-3 gap-1.5 text-xs sm:gap-3">
                 <div class="rounded-xl border border-slate-200/80 bg-[#f8f9fc] p-3 dark:border-white/8 dark:bg-white/[0.03]">
                   <div class="text-slate-500 dark:text-slate-400">入站标准化</div>
                   <div class="mt-1 font-mono font-semibold text-emerald-600 dark:text-emerald-400">14 ms ✓</div>
@@ -517,14 +518,14 @@ onBeforeUnmount(() => {
                 </div>
                 <div class="rounded-xl border border-slate-200/80 bg-[#f8f9fc] p-3 dark:border-white/8 dark:bg-white/[0.03]">
                   <div class="text-slate-500 dark:text-slate-400">失败后台重试</div>
-                  <div class="mt-1 font-mono font-semibold text-amber-600 dark:text-amber-300">201 Async</div>
+                  <div class="mt-1 font-mono font-semibold text-amber-600 dark:text-amber-300">已开启</div>
                 </div>
               </div>
             </div>
           </div>
 
           <!-- SLIDE 3: ROLE MEMORY -->
-          <div class="bp-snap-slide flex flex-col justify-center overflow-y-auto p-5 sm:p-6">
+          <div class="bp-snap-slide flex flex-col justify-center-safe overflow-y-auto p-3 sm:p-5 lg:p-6">
             <div class="space-y-4">
               <div
                 class="rounded-2xl border border-slate-200/80 bg-[#f8f9fc] p-4 dark:border-white/8 dark:bg-white/[0.03]"
@@ -545,10 +546,10 @@ onBeforeUnmount(() => {
                 </div>
 
                 <div
-                  class="mt-4 space-y-2 rounded-xl border border-slate-200/70 bg-white p-3.5 font-mono text-xs leading-relaxed text-slate-700 dark:border-white/8 dark:bg-[#050814] dark:text-slate-300"
+                  class="mt-3 space-y-1.5 rounded-xl border border-slate-200/70 bg-white p-3.5 font-mono text-xs leading-relaxed text-slate-700 dark:border-white/8 dark:bg-[#050814] dark:text-slate-300"
                 >
                   <div class="font-bold text-[#0071e3] dark:text-sky-400">## 成员印象与偏好</div>
-                  <div>- 爸爸：偏爱硬科幻与纪录片，客厅电视默认 4K 原盘优先</div>
+                  <div>- 爸爸：偏爱硬科幻与纪录片，客厅电视优先播放 4K</div>
                   <div>- 妈妈：习惯在群里发语音点片，不喜欢恐怖惊悚题材</div>
                   <div class="pt-1 font-bold text-[#0071e3] dark:text-sky-400">## 群聊背景与有效约定</div>
                   <div class="rounded bg-amber-500/12 px-2 py-1 text-amber-800 dark:text-amber-200">
@@ -559,7 +560,7 @@ onBeforeUnmount(() => {
                 </div>
               </div>
 
-              <div class="grid gap-2.5 text-xs sm:grid-cols-2">
+              <div class="hidden gap-2.5 text-xs sm:grid sm:grid-cols-2">
                 <div
                   class="flex items-center gap-2 rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-3.5 py-2.5 text-emerald-800 dark:text-emerald-200"
                 >
@@ -577,7 +578,7 @@ onBeforeUnmount(() => {
           </div>
 
           <!-- SLIDE 4: PERMISSIONS PREVIEW -->
-          <div class="bp-snap-slide flex flex-col justify-center overflow-y-auto p-5 sm:p-6">
+          <div class="bp-snap-slide flex flex-col justify-center-safe overflow-y-auto p-3 sm:p-5 lg:p-6">
             <div class="space-y-3.5">
               <div class="flex items-center justify-between text-xs">
                 <span class="font-semibold text-slate-900 dark:text-white">
@@ -589,9 +590,9 @@ onBeforeUnmount(() => {
               </div>
               <div
                 v-for="row in [
-                  { scope: '默认基线规则', mp: [1, 0, 0], ha: [1, 0, 0], pb: [1, 1, 0] },
-                  { scope: '幸福小窝（家庭群）', mp: [1, 1, 0], ha: [1, 1, 0], pb: [1, 1, 0] },
-                  { scope: '管理员私聊', mp: [1, 1, 1], ha: [1, 1, 0], pb: [1, 1, 1] },
+                  { scope: '默认基线规则', mp: [1, 0, 0], ha: [1, 0, 0], pb: [1, 0, 0] },
+                  { scope: '幸福小窝（家庭群）', mp: [1, 1, 0], ha: [1, 0, 0], pb: [1, 1, 0] },
+                  { scope: '管理员私聊', mp: [1, 1, 1], ha: [1, 0, 0], pb: [1, 1, 1] },
                 ]"
                 :key="row.scope"
                 class="grid grid-cols-4 items-center gap-3 rounded-2xl border border-slate-200/80 bg-[#f8f9fc] px-4 py-3.5 text-xs dark:border-white/8 dark:bg-white/[0.03]"
@@ -625,7 +626,7 @@ onBeforeUnmount(() => {
               <div
                 class="rounded-2xl border border-emerald-500/25 bg-emerald-500/10 p-3.5 text-xs text-emerald-800 dark:text-emerald-200"
               >
-                代码层在向大模型发送 tool schema 前直接物理剔除未授权工具，调用前后再做两次数据库实时鉴权——家庭群绝不可能误删 NAS 里的影片。
+                MP 代表 MoviePilot，HA 代表 Home Assistant，PB 代表 ParrotBox。灰色方块表示未授权或不支持。
               </div>
             </div>
           </div>
@@ -659,15 +660,15 @@ onBeforeUnmount(() => {
               />
             </div>
           </div>
-          <div class="mt-1.5 text-base font-bold text-slate-900 dark:text-white">
-            {{ currentSlide.title }}
+          <div class="grid">
+            <div v-for="(slide, idx) in slides" :key="slide.id" class="col-start-1 row-start-1" :class="{ invisible: idx !== activeIndex }">
+              <div class="mt-1.5 text-base font-bold text-slate-900 dark:text-white">{{ slide.title }}</div>
+              <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">{{ slide.subtitle }}</p>
+            </div>
           </div>
-          <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-            {{ currentSlide.subtitle }}
-          </p>
         </div>
 
-        <div class="grid grid-cols-2 gap-2 text-xs text-slate-600 lg:col-span-6 dark:text-slate-300">
+        <div class="hidden grid-cols-2 gap-2 text-xs text-slate-600 lg:grid lg:col-span-6 dark:text-slate-300">
           <div
             v-for="b in currentSlide.bullets"
             :key="b"

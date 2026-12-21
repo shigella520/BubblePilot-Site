@@ -31,7 +31,7 @@
      - 分支：`main`
      - 子目录：`plugins/home-assistant/plugin`
    - 填入适配容器内网 MCP 地址（如 `http://home-assistant-mcp:18093/mcp`）与 `MCP_BEARER_TOKEN`，测试并安装。
-   - 在 **「授权策略」** 中按聊天决定开放「只读」还是「只读 + 写入」。
+   - 在 **「授权策略」** 中为目标聊天开放「只读」。当前适配器支持查询设备状态、历史和统计数据，不提供开关控制。可用“今天客厅最高温度是多少？”测试接入。
 
 <AiPromptCard id="home-assistant" />
 
