@@ -1,38 +1,44 @@
-@import "tailwindcss";
+@import "tailwindcss/theme.css";
+@import "tailwindcss/utilities.css";
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ============================================================
+   BubblePilot Brand Tokens & VitePress Override Protection
+   ============================================================ */
 :root {
   --vp-c-brand-1: #0a84ff;
   --vp-c-brand-2: #3b9eff;
   --vp-c-brand-3: #0066cc;
   --vp-c-brand-soft: rgba(10, 132, 255, 0.14);
 
-  --bp-surface: #f7f9fc;
-  --bp-surface-elevated: rgba(255, 255, 255, 0.86);
-  --bp-border: rgba(15, 23, 42, 0.1);
-  --bp-border-strong: rgba(10, 132, 255, 0.28);
+  --bp-bg: #f6f8fc;
+  --bp-bg-card: rgba(255, 255, 255, 0.85);
+  --bp-bg-card-strong: rgba(255, 255, 255, 0.96);
+  --bp-border: rgba(15, 23, 42, 0.09);
+  --bp-border-hover: rgba(10, 132, 255, 0.35);
   --bp-text: #0f172a;
   --bp-text-muted: #475569;
-  --bp-bubble-in: #e9eef5;
-  --bp-bubble-in-text: #0f172a;
+  --bp-text-subtle: #64748b;
+  --bp-shadow-card: 0 18px 50px -24px rgba(15, 23, 42, 0.14);
 }
 
 .dark {
-  --vp-c-bg: #040712;
-  --vp-c-bg-alt: #080d1d;
-  --vp-c-bg-elv: #0d1428;
-  --vp-c-bg-soft: #0c1224;
+  --vp-c-bg: #04060e;
+  --vp-c-bg-alt: #070b17;
+  --vp-c-bg-elv: #0b1122;
+  --vp-c-bg-soft: #0a1020;
   --vp-c-border: rgba(255, 255, 255, 0.08);
-  --vp-c-divider: rgba(255, 255, 255, 0.08);
+  --vp-c-divider: rgba(255, 255, 255, 0.07);
 
-  --bp-surface: #040712;
-  --bp-surface-elevated: rgba(15, 23, 42, 0.62);
-  --bp-border: rgba(255, 255, 255, 0.09);
-  --bp-border-strong: rgba(56, 189, 248, 0.35);
+  --bp-bg: #04060e;
+  --bp-bg-card: rgba(13, 19, 36, 0.72);
+  --bp-bg-card-strong: rgba(15, 23, 42, 0.92);
+  --bp-border: rgba(255, 255, 255, 0.085);
+  --bp-border-hover: rgba(56, 189, 248, 0.38);
   --bp-text: #f8fafc;
   --bp-text-muted: #94a3b8;
-  --bp-bubble-in: rgba(30, 41, 59, 0.9);
-  --bp-bubble-in-text: #f1f5f9;
+  --bp-text-subtle: #64748b;
+  --bp-shadow-card: 0 24px 60px -24px rgba(0, 0, 0, 0.75);
 }
 
 html {
@@ -40,49 +46,310 @@ html {
 }
 
 .VPNavBar {
-  backdrop-filter: blur(18px);
+  backdrop-filter: blur(20px);
 }
 
 .dark .VPNavBar:not(.home.top) {
-  background-color: rgba(4, 7, 18, 0.78) !important;
+  background-color: rgba(4, 6, 14, 0.82) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
 
-.bp-glass {
-  background: var(--bp-surface-elevated);
-  border: 1px solid var(--bp-border);
-  backdrop-filter: blur(16px);
-}
-
-.bp-glass-hover {
-  transition:
-    border-color 0.22s ease,
-    transform 0.22s ease,
-    box-shadow 0.22s ease;
-}
-
-.bp-glass-hover:hover {
-  border-color: var(--bp-border-strong);
-  transform: translateY(-2px);
-}
-
-.bp-hero-glow {
-  background:
-    radial-gradient(60% 45% at 50% 0%, rgba(10, 132, 255, 0.22), transparent 72%),
-    radial-gradient(40% 35% at 85% 22%, rgba(48, 209, 88, 0.14), transparent 70%),
-    radial-gradient(40% 35% at 12% 28%, rgba(99, 102, 241, 0.15), transparent 70%);
-}
-
-.bp-grid-bg {
-  background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.07) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.07) 1px, transparent 1px);
-  background-size: 44px 44px;
-  mask-image: radial-gradient(ellipse 85% 60% at 50% 15%, #000 40%, transparent 100%);
-}
-
-/* Ensure VitePress page layout does not clip custom full-bleed landing page */
+/* ============================================================
+   Landing Page Typography & Controls (Immune to VitePress Reset)
+   ============================================================ */
 .bp-home-root {
-  background: var(--bp-surface);
+  background-color: var(--bp-bg);
   color: var(--bp-text);
+  overflow-x: clip;
+  font-family:
+    -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC",
+    "Hiragino Sans GB", "Inter", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.bp-home-root .grid > * {
+  min-width: 0;
+}
+
+.bp-home-root .bp-hero-h1 {
+  font-size: clamp(1.9rem, 5.2vw, 4.35rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+
+.bp-home-root .bp-section-h2 {
+  font-size: clamp(1.75rem, 3.2vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  margin: 0;
+}
+
+.bp-home-root .bp-card-h3 {
+  font-size: 1.18rem;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  margin: 0;
+}
+
+.bp-home-root .bp-lead {
+  font-size: clamp(1rem, 1.35vw, 1.18rem);
+  line-height: 1.72;
+  color: var(--bp-text-muted);
+}
+
+.bp-home-root .bp-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.82rem 1.6rem;
+  border-radius: 9999px;
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: #ffffff !important;
+  text-decoration: none !important;
+  background: linear-gradient(135deg, #0a84ff 0%, #2563eb 100%);
+  box-shadow:
+    0 12px 30px -10px rgba(10, 132, 255, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    filter 0.2s ease;
+}
+
+.bp-home-root .bp-btn-primary:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+  box-shadow:
+    0 16px 36px -10px rgba(10, 132, 255, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.bp-home-root .bp-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.82rem 1.55rem;
+  border-radius: 9999px;
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--bp-text) !important;
+  text-decoration: none !important;
+  background: var(--bp-bg-card);
+  border: 1px solid var(--bp-border);
+  backdrop-filter: blur(12px);
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.bp-home-root .bp-btn-secondary:hover {
+  transform: translateY(-2px);
+  border-color: var(--bp-border-hover);
+}
+
+.bp-home-root .bp-tab-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.56rem 1.05rem;
+  border-radius: 9999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--bp-border);
+  background: var(--bp-bg-card);
+  color: var(--bp-text-muted);
+  transition: all 0.22s ease;
+}
+
+.bp-home-root .bp-tab-pill:hover {
+  color: var(--bp-text);
+  border-color: var(--bp-border-hover);
+}
+
+.bp-home-root .bp-tab-pill.is-active {
+  background: #ffffff;
+  color: #090d16;
+  border-color: #ffffff;
+  box-shadow: 0 8px 24px -8px rgba(10, 132, 255, 0.45);
+}
+
+html:not(.dark) .bp-home-root .bp-tab-pill.is-active {
+  background: #0a84ff;
+  color: #ffffff;
+  border-color: #0a84ff;
+}
+
+/* Glass Surface */
+.bp-card {
+  background: var(--bp-bg-card);
+  border: 1px solid var(--bp-border);
+  box-shadow: var(--bp-shadow-card);
+  backdrop-filter: blur(18px);
+}
+
+.bp-card-interactive {
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.28s ease,
+    box-shadow 0.28s ease;
+}
+
+.bp-card-interactive:hover {
+  transform: translateY(-4px);
+  border-color: var(--bp-border-hover);
+  box-shadow:
+    0 24px 60px -24px rgba(10, 132, 255, 0.24),
+    var(--bp-shadow-card);
+}
+
+/* Ambient Hero Backdrop */
+.bp-hero-aurora {
+  background:
+    radial-gradient(58% 42% at 50% 0%, rgba(10, 132, 255, 0.28), transparent 72%),
+    radial-gradient(36% 32% at 82% 18%, rgba(48, 209, 88, 0.14), transparent 72%),
+    radial-gradient(38% 34% at 18% 20%, rgba(99, 102, 241, 0.2), transparent 72%);
+}
+
+.bp-dot-grid {
+  background-image: radial-gradient(rgba(148, 163, 184, 0.16) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse 80% 58% at 50% 18%, #000 35%, transparent 100%);
+}
+
+/* Scroll Reveal Animations */
+.bp-reveal {
+  opacity: 0;
+  transform: translateY(28px) scale(0.985);
+  transition:
+    opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.bp-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bp-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* Animated SVG flow dash & subtle floating */
+@keyframes bp-dash-flow {
+  to {
+    stroke-dashoffset: -48;
+  }
+}
+
+.bp-flow-line {
+  stroke-dasharray: 6 6;
+  animation: bp-dash-flow 1.8s linear infinite;
+}
+
+@keyframes bp-bubble-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.bp-bubble-enter {
+  animation: bp-bubble-pop 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes bp-progress-bar {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.bp-carousel-progress {
+  transform-origin: left center;
+  animation: bp-progress-bar 7s linear infinite;
+}
+
+/* Authentic iOS iMessage Bubble Tails */
+.imsg-tail-out {
+  position: relative;
+}
+.imsg-tail-out::after {
+  content: "";
+  position: absolute;
+  right: -6px;
+  bottom: 0;
+  width: 14px;
+  height: 16px;
+  background: #0a84ff;
+  border-bottom-left-radius: 12px 10px;
+}
+.imsg-tail-out::before {
+  content: "";
+  position: absolute;
+  right: -12px;
+  bottom: 0;
+  width: 12px;
+  height: 18px;
+  background: var(--imsg-canvas, #000000);
+  border-bottom-left-radius: 10px;
+  z-index: 1;
+}
+
+.imsg-tail-in {
+  position: relative;
+}
+.imsg-tail-in::after {
+  content: "";
+  position: absolute;
+  left: -6px;
+  bottom: 0;
+  width: 14px;
+  height: 16px;
+  background: var(--imsg-in-bg, #262629);
+  border-bottom-right-radius: 12px 10px;
+}
+.imsg-tail-in::before {
+  content: "";
+  position: absolute;
+  left: -12px;
+  bottom: 0;
+  width: 12px;
+  height: 18px;
+  background: var(--imsg-canvas, #000000);
+  border-bottom-right-radius: 10px;
+  z-index: 1;
+}
+
+/* Table reset inside HomePage */
+.bp-home-root table {
+  display: table;
+  margin: 0;
+  width: 100%;
+  border-collapse: collapse;
+}
+.bp-home-root th,
+.bp-home-root td {
+  border: none;
+  background: transparent;
 }
