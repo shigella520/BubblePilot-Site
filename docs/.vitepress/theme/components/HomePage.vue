@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { onBeforeUnmount, ref } from "vue";
+import { useLocale } from "../composables/useLocale";
+import { computed, onBeforeUnmount, ref } from "vue";
 import { withBase } from "vitepress";
 import {
   ArrowRight, ArrowUpRight, Box, Check, ChevronDown, Copy, Film,
@@ -12,41 +13,48 @@ import DashboardCarousel from "./DashboardCarousel.vue";
 import PermissionMatrixPreview from "./PermissionMatrixPreview.vue";
 import ScenarioShowcase from "./ScenarioShowcase.vue";
 
+const { t, localPath } = useLocale();
+
 const { scrollProgress } = useScrollReveal(".bp-home-root");
 
-const plugins = [
-  { name: "Home Assistant", action: "查询家电", icon: House, color: "#098dc2", path: "smart-home-and-media#_1-home-assistant-智能家居" },
-  { name: "MoviePilot", action: "订阅影片", icon: Film, color: "#6957dc", path: "smart-home-and-media#_2-moviepilot-私人影音库" },
-  { name: "ParrotBox", action: "生成语音日报", icon: Radio, color: "#d93e6f", path: "advanced-plugins#_3-parrotbox-封面与电台语音分享页" },
-  { name: "OpenSandbox", action: "运行 Python", icon: Box, color: "#18877b", path: "advanced-plugins#_1-opensandbox-隔离代码沙箱-进阶" },
-  { name: "Image Gen", action: "生成图片", icon: Image, color: "#3270de", path: "advanced-plugins#_2-image-gen-独立生图插件" },
-  { name: "Firecrawl", action: "抓取网页", icon: Flame, color: "#df672d", path: "advanced-plugins#_4-firecrawl-远程网页抓取-最简免容器" },
-];
+const plugins = computed(() => [
+  { name: "Home Assistant", action: t("查询家电", "Check devices"), icon: House, color: "#098dc2", path: t("smart-home-and-media#_1-home-assistant-智能家居", "smart-home-and-media#home-assistant") },
+  { name: "MoviePilot", action: t("订阅影片", "Request movies"), icon: Film, color: "#6957dc", path: t("smart-home-and-media#_2-moviepilot-私人影音库", "smart-home-and-media#moviepilot") },
+  { name: "ParrotBox", action: t("生成语音日报", "Audio recaps"), icon: Radio, color: "#d93e6f", path: t("advanced-plugins#_3-parrotbox-封面与电台语音分享页", "advanced-plugins#parrotbox") },
+  { name: "OpenSandbox", action: t("运行 Python", "Run Python"), icon: Box, color: "#18877b", path: t("advanced-plugins#_1-opensandbox-隔离代码沙箱-进阶", "advanced-plugins#opensandbox") },
+  { name: "Image Gen", action: t("生成图片", "Create images"), icon: Image, color: "#3270de", path: t("advanced-plugins#_2-image-gen-独立生图插件", "advanced-plugins#image-gen") },
+  { name: "Firecrawl", action: t("抓取网页", "Read pages"), icon: Flame, color: "#df672d", path: t("advanced-plugins#_4-firecrawl-远程网页抓取-最简免容器", "advanced-plugins#firecrawl") },
+]);
 
-const questions = [
+const questions = computed(() => [
   {
-    title: "家人需要再装一个 App 吗？",
-    text: "家人可以直接用 iPhone、iPad 或 Mac 的「信息」发文字、语音和图片。由管理员把接入 BlueBubbles 的账号加入群聊，在后台开启监听并绑定工作流。",
-    link: "bluebubbles", more: "接入 iMessage",
+    title: t("家人需要再装一个 App 吗？", "Does my family need another app?"),
+    text: t("家人可以直接用 iPhone、iPad 或 Mac 的「信息」发文字、语音和图片。由管理员把接入 BlueBubbles 的账号加入群聊，在后台开启监听并绑定工作流。", "No. Everyone uses Messages on their iPhone, iPad or Mac. Add the BlueBubbles account to the chat, then enable monitoring and a workflow for that chat."),
+    link: "bluebubbles", more: t("接入 iMessage", "Connect iMessage"),
   },
   {
-    title: "部署在家里，聊天内容还会发到外部吗？",
-    text: "归档和执行记录保存在你管理的 PostgreSQL 中。调用外部模型、转写或分享服务时，相关消息和附件可能发给服务商。请按需要选择服务，部署后也要定期备份、升级和检查访问权限。",
-    link: "security-and-privacy", more: "了解数据边界",
+    title: t("部署在家里，聊天内容还会发到外部吗？", "What leaves my server?"),
+    text: t("归档和执行记录保存在你管理的 PostgreSQL 中。调用外部模型、转写或分享服务时，相关消息和附件可能发给服务商。请按需要选择服务，部署后也要定期备份、升级和检查访问权限。", "Your PostgreSQL database stores the archive and run history. External models, transcription providers and publishing services may receive messages or attachments. Check access, updates and backups regularly."),
+    link: "security-and-privacy", more: t("了解数据边界", "Review data access"),
   },
   {
-    title: "能让小泡只在某个群里记住约定吗？",
-    text: "可以。群聊记忆按聊天分开保存，适合记录成员偏好和长期约定。管理员可以检查内容、锁定重要条目，也能回到之前的版本。",
-    link: "memory-and-schedules", more: "配置角色记忆",
+    title: t("能让小泡只在某个群里记住约定吗？", "Can a plan stay in one group?"),
+    text: t("可以。群聊记忆按聊天分开保存，适合记录成员偏好和长期约定。管理员可以检查内容、锁定重要条目，也能回到之前的版本。", "Yes. Each chat has its own notes for preferences and plans. Admins can review entries, lock important details and restore earlier versions."),
+    link: "memory-and-schedules", more: t("配置角色记忆", "Set up memory"),
   },
   {
-    title: "第一次部署需要准备什么？",
-    text: "准备一台运行 BlueBubbles 的 Mac，一台可以运行 Docker Compose 的 NAS 或 Linux 服务器，以及可用的模型服务。建议先用一个测试聊天跑通收发，再逐个启用插件。",
-    link: "quickstart", more: "查看部署清单",
+    title: t("第一次部署需要准备什么？", "What do I need to get started?"),
+    text: t("准备一台运行 BlueBubbles 的 Mac，一台可以运行 Docker Compose 的 NAS 或 Linux 服务器，以及可用的模型服务。建议先用一个测试聊天跑通收发，再逐个启用插件。", "A Mac running BlueBubbles and a Docker host such as a NAS or Linux server. Test a fixed reply first. Connect a model for AI replies and add plugins as needed."),
+    link: "quickstart", more: t("查看部署清单", "Check requirements"),
   },
-];
+]);
 
-const copyState = ref("复制");
+const copyState = ref<"idle" | "copied" | "manual">("idle");
+const copyLabel = computed(() => ({
+  idle: t("复制", "Copy"),
+  copied: t("已复制", "Copied"),
+  manual: t("请手动复制", "Copy manually"),
+})[copyState.value]);
 const snippet = `git clone https://github.com/shigella520/BubblePilot.git
 cd BubblePilot
 cp .env.example .env`;
@@ -55,11 +63,11 @@ async function copySnippet() {
   clearTimeout(timer);
   try {
     await navigator.clipboard.writeText(snippet);
-    copyState.value = "已复制";
+    copyState.value = "copied";
   } catch {
-    copyState.value = "请手动复制";
+    copyState.value = "manual";
   }
-  timer = setTimeout(() => { copyState.value = "复制"; }, 2300);
+  timer = setTimeout(() => { copyState.value = "idle"; }, 2300);
 }
 onBeforeUnmount(() => clearTimeout(timer));
 </script>
@@ -71,33 +79,33 @@ onBeforeUnmount(() => clearTimeout(timer));
 
     <section id="scenarios" class="chapter">
       <header class="heading bp-reveal">
-        <div><span>使用场景</span><h2>和小泡聊聊看</h2></div>
-        <p><span class="scene-hint">向下滚动</span><span class="swipe-hint">左右滑动</span>，从五段示例对话里，<br />看看一句话背后发生了什么。</p>
+        <div><span>{{ t("使用场景", "Demos") }}</span><h2>{{ t("和小泡聊聊看", "Five chats, five workflows") }}</h2></div>
+        <p><span class="scene-hint">{{ t("向下滚动", "Scroll") }}</span><span class="swipe-hint">{{ t("左右滑动", "Swipe") }}</span>{{ t("，从五段示例对话里，", " through five sample chats ") }}<br />{{ t("看看一句话背后发生了什么。", "to see what happens behind each reply.") }}</p>
       </header>
       <ScenarioShowcase />
     </section>
 
     <section id="why-bubblepilot" class="chapter">
       <header class="heading bp-reveal">
-        <div><span>管理控制台</span><h2>家人发消息，你定规则</h2></div>
-        <p>编排工作流，查看每次回复的过程，<br />也能随时调整记忆与权限。</p>
+        <div><span>{{ t("管理控制台", "Admin console") }}</span><h2>{{ t("家人发消息，你定规则", "Your chat, your rules") }}</h2></div>
+        <p>{{ t("编排工作流，查看每次回复的过程，", "Build workflows, trace a reply ") }}<br />{{ t("也能随时调整记忆与权限。", "and edit memory and permissions.") }}</p>
       </header>
       <div class="console-frame bp-reveal">
         <DashboardCarousel />
       </div>
       <details class="architecture">
-        <summary>一条消息怎样变成回复？<span>查看流程与示例指标<ChevronDown /></span></summary>
+        <summary>{{ t("一条消息怎样变成回复？", "How does a reply work?") }}<span>{{ t("查看流程与示例指标", "See the steps and sample metrics") }}<ChevronDown /></span></summary>
         <ArchitectureAndCharts />
       </details>
     </section>
 
     <section id="permissions" class="chapter">
       <header class="heading bp-reveal">
-        <div><span>插件与权限</span><h2>接入你在用的服务</h2></div>
-        <p>点开图标，查看对应的配置教程。<br />每个聊天可以有自己的授权范围。</p>
+        <div><span>{{ t("插件与权限", "Plugins and permissions") }}</span><h2>{{ t("接入你在用的服务", "Connect your services") }}</h2></div>
+        <p>{{ t("点开图标，查看对应的配置教程。", "Pick a service for setup instructions. ") }}<br />{{ t("每个聊天可以有自己的授权范围。", "Choose who gets access in each chat.") }}</p>
       </header>
       <div class="apps bp-reveal">
-        <a v-for="item in plugins" :key="item.name" :href="withBase('/guide/' + item.path)" :style="{ '--color': item.color }">
+        <a v-for="item in plugins" :key="item.name" :href="localPath('/guide/' + item.path)" :style="{ '--color': item.color }">
           <span><component :is="item.icon" /></span>
           <strong>{{ item.name }}</strong>
           <small>{{ item.action }} <ArrowUpRight /></small>
@@ -107,12 +115,12 @@ onBeforeUnmount(() => clearTimeout(timer));
     </section>
 
     <section class="chapter questions bp-reveal">
-      <div class="heading"><div><span>常见问题</span><h2>开始之前</h2></div></div>
+      <div class="heading"><div><span>{{ t("常见问题", "FAQ") }}</span><h2>{{ t("开始之前", "Before you start") }}</h2></div></div>
       <div>
         <details v-for="question in questions" :key="question.title">
           <summary>{{ question.title }}<Plus /></summary>
           <p>{{ question.text }}</p>
-          <a :href="withBase('/guide/' + question.link)">{{ question.more }} <ArrowRight /></a>
+          <a :href="localPath('/guide/' + question.link)">{{ question.more }} <ArrowRight /></a>
         </details>
       </div>
     </section>
@@ -121,19 +129,19 @@ onBeforeUnmount(() => clearTimeout(timer));
       <img :src="withBase('/night.webp')" loading="lazy" alt="" />
       <div class="chapter">
         <div>
-          <h2>让小泡加入家庭群</h2>
-          <p>从第一条 iMessage 开始。部署指南里也准备了<br class="wide" />可以直接复制给 AI 助手的配置提示词。</p>
-          <a :href="withBase('/guide/quickstart')">打开部署指南 <ArrowRight /></a>
+          <h2>{{ t("让小泡加入家庭群", "Add BubblePilot to a family chat") }}</h2>
+          <p>{{ t("从第一条 iMessage 开始。部署指南里也准备了", "Start with a test message. The guide includes ") }}<br class="wide" />{{ t("可以直接复制给 AI 助手的配置提示词。", "a setup prompt for your coding assistant.") }}</p>
+          <a :href="localPath('/guide/quickstart')">{{ t("打开部署指南", "Open the setup guide") }} <ArrowRight /></a>
         </div>
         <div class="terminal">
           <div>
-            <span>01 &nbsp; 初始化项目</span>
+            <span>{{ t("01   初始化项目", "01   Set up the project") }}</span>
             <button type="button" @click="copySnippet" aria-live="polite">
-              <Check v-if="copyState === '已复制'" /><Copy v-else />{{ copyState }}
+              <Check v-if="copyState === 'copied'" /><Copy v-else />{{ copyLabel }}
             </button>
           </div>
           <pre><code>{{ snippet }}</code></pre>
-          <p>下一步，按指南填写 .env 并启动 Docker Compose。</p>
+          <p>{{ t("下一步，按指南填写 .env 并启动 Docker Compose。", "Next, fill in .env and start Docker Compose.") }}</p>
         </div>
       </div>
     </section>

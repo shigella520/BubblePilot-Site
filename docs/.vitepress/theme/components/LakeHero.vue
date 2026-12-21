@@ -1,30 +1,33 @@
 <script setup lang="ts">
+import { useLocale } from "../composables/useLocale";
 import { computed, onMounted, ref, watch } from "vue";
 import { useData, withBase } from "vitepress";
 import { ArrowRight, ChevronDown, MoonStar, Sun, Sunset, MessageCircle } from "lucide-vue-next";
 import PelicanRide from "./PelicanRide.vue";
 
-const moments = [
+const { t, localPath } = useLocale();
+
+const moments = computed(() => [
   {
-    name: "清晨", image: "morning", icon: Sun,
-    question: "小泡，家里现在多少度？",
-    answer: "客厅 24.5°C，湿度 56%。\n卧室的空调已经关了。",
+    name: t("清晨", "Morning"), image: "morning", icon: Sun,
+    question: t("小泡，家里现在多少度？", "How warm is it at home?"),
+    answer: t("客厅 24.5°C，湿度 56%。\n卧室的空调已经关了。", "24.5°C in the living room. The bedroom AC is off."),
   },
   {
-    name: "黄昏", image: "evening", icon: Sunset,
-    question: "今晚有新电影看吗？",
-    answer: "你们订的《星际远航》到啦，打开客厅电视就能看。",
+    name: t("黄昏", "Dusk"), image: "evening", icon: Sunset,
+    question: t("今晚有新电影看吗？", "Anything new for movie night?"),
+    answer: t("你们订的《星际远航》到啦，打开客厅电视就能看。", "Starbound just arrived. It’s on the living room TV."),
   },
   {
-    name: "夜晚", image: "night", icon: MoonStar,
-    question: "今天群里都聊了什么？",
-    answer: "周六八点在北山站集合。其余消息我整理成了 3 分钟的语音日报。",
+    name: t("夜晚", "Night"), image: "night", icon: MoonStar,
+    question: t("今天群里都聊了什么？", "What did I miss today?"),
+    answer: t("周六八点在北山站集合。其余消息我整理成了 3 分钟的语音日报。", "Saturday, 8 AM at North Station. Here’s a short recap."),
   },
-];
+]);
 const { isDark } = useData();
 const active = ref(0);
 const hasSwitched = ref(false);
-const moment = computed(() => moments[active.value]!);
+const moment = computed(() => moments.value[active.value]!);
 
 onMounted(() => {
   // Hydrate the prerendered morning scene before applying the saved theme.
@@ -43,32 +46,32 @@ onMounted(() => {
       </picture>
     </div>
     <div class="intro">
-      <p class="kicker">BubblePilot <span></span> 开源自托管</p>
-      <h1 id="hero-title">把全家的 AI 助手<br class="compact" />装进 <em>iMessage</em></h1>
-      <p class="sub">查家电、订电影、听群聊日报。<br class="compact" />在熟悉的「信息」里，和小泡说一声就好。</p>
+      <p class="kicker">BubblePilot <span></span> {{ t("开源自托管", "Open source · Self-hosted") }}</p>
+      <h1 id="hero-title">{{ t("把全家的 AI 助手", "Your family’s AI") }}<br class="compact" />{{ t("装进", " in ") }} <em>iMessage</em></h1>
+      <p class="sub">{{ t("查家电、订电影、听群聊日报。", "Check the AC, request movies and hear group recaps.") }}<br class="compact" />{{ t("在熟悉的「信息」里，和小泡说一声就好。", " All in Messages.") }}</p>
       <div class="actions">
-        <a :href="withBase('/guide/quickstart')">开始部署<ArrowRight /></a>
-        <a href="#scenarios"><MessageCircle />体验场景</a>
+        <a :href="localPath('/guide/quickstart')">{{ t("开始部署", "Get started") }}<ArrowRight /></a>
+        <a href="#scenarios"><MessageCircle />{{ t("体验场景", "See demos") }}</a>
       </div>
     </div>
     <div class="lake-scene">
       <div :key="moment.image" class="exchange" aria-live="polite">
         <div class="ask">{{ moment.question }}</div>
         <div class="response">
-          <img :src="withBase('/bubblepilot-icon.png')" width="44" height="44" alt="小泡" />
+          <img :src="withBase('/bubblepilot-icon.png')" width="44" height="44" :alt="t('小泡', 'Pip')" />
           <div>{{ moment.answer }}</div>
         </div>
       </div>
       <PelicanRide :scene="moment.image" />
     </div>
-    <div class="times" role="group" aria-label="切换一天中的对话">
+    <div class="times" role="group" :aria-label="t('切换一天中的对话', 'Choose a time of day')">
       <span class="lens" :style="{ transform: 'translateX(' + active * 100 + '%)' }" />
       <button v-for="(item, i) in moments" :key="item.name" type="button"
         :aria-pressed="active === i" @click="active = i">
         <component :is="item.icon" />{{ item.name }}
       </button>
     </div>
-    <a class="discover" href="#scenarios" aria-label="向下查看使用场景"><ChevronDown /></a>
+    <a class="discover" href="#scenarios" :aria-label="t('向下查看使用场景', 'Explore sample chats')"><ChevronDown /></a>
   </section>
 </template>
 
@@ -232,7 +235,7 @@ em { color: var(--hero-blue); font-style: normal; letter-spacing: -.038em; trans
 @media (max-width: 760px) {
   .lake-hero { margin: 3px 10px 0; height: clamp(650px, 100svh - 82px, 870px); }
   .compact { display: initial; }
-  h1 { font-size: clamp(32px, 8.7vw, 54px); line-height: 1.19; }
+  h1 { font-size: clamp(32px, min(8.7vw, 5.7svh), 54px); line-height: 1.19; }
   .kicker { font-size: 12px; }
   .intro { top: 7%; }
   .sub { font-size: clamp(13px, 3.5vw, 16px); margin-top: 15px; }
@@ -246,6 +249,13 @@ em { color: var(--hero-blue); font-style: normal; letter-spacing: -.038em; trans
   .times { bottom: 3%; }
   .times button { width: 80px; font-size: 13px; height: 36px; }
   .discover { display: none; }
+}
+
+:lang(en) .times button { width: 105px; }
+@media (max-width: 760px) {
+  :lang(en) .times button { width: 92px; gap: 4px; font-size: 12px; }
+  :lang(en) .sub { text-wrap: balance; max-width: 360px; margin-inline: auto; padding-inline: 8px; }
+  :lang(en) .sub .compact { display: none; }
 }
 @media (max-width: 359px) {
   .exchange { font-size: 13px; width: 91%; }

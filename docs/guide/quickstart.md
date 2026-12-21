@@ -22,7 +22,7 @@ BubblePilot 采用 **Docker Compose + PostgreSQL 16（含 pgvector）** 模块�
 - 一台已正常收发 iMessage 的 [BlueBubbles Server](https://bluebubbles.app/)（备好 Server URL 与 REST API Password）。
 - 安装了 Git、Docker Engine 与 Docker Compose v2 的 NAS 或 Linux 主机。
 - BlueBubbles Server 能访问 BubblePilot 的 Webhook 地址（局域网或公网 HTTPS）。
-- 至少一个 OpenAI 兼容接口（Base URL、模型名与 API Key）。
+- 固定回复测试无需模型密钥。需要 AI 回复时，再配置模型接口、模型名与 API Key。
 
 ### 1. 拉取项目并初始化 `.env`
 
@@ -75,4 +75,4 @@ docker compose up -d --build
 docker compose ps
 ```
 
-确认 `/health/ready` 返回 `200` 后登录管理台，按顺序配置 BlueBubbles Webhook → AI 路由 → 聊天监听 → 激活工作流。
+在 Docker 主机确认 `http://127.0.0.1:8080/health/ready` 返回 `200`。默认端口只绑定本机，远程访问请使用 SSH 隧道或 HTTPS 反向代理。登录管理台后，[接入 BlueBubbles 并测试 ping → pong](/guide/bluebubbles#first-reply)。

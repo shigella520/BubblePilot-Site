@@ -1,33 +1,35 @@
 <script setup lang="ts">
-import { ref } from "vue";
-import { withBase } from "vitepress";
+import { useLocale } from "../composables/useLocale";
+import { computed, ref } from "vue";
 import { ArrowUpRight, Check, Minus, ShieldCheck } from "lucide-vue-next";
 
-const scopes = ["默认规则", "家庭群", "管理员私聊"];
-const levels = ["读取", "写入", "高危"];
+const { t, localPath } = useLocale();
+
+const scopes = computed(() => [t("默认规则", "Default"), t("家庭群", "Family"), t("管理员私聊", "Admin DM")]);
+const levels = computed(() => [t("读取", "Read"), t("写入", "Write"), t("高危", "High risk")]);
 // Each number counts the cumulative permission levels enabled for this example.
-const rows = [
+const rows = computed(() => [
   {
     name: "MoviePilot",
     access: [1, 2, 3],
-    notes: ["可以找片、查库存和存储空间。", "可以查片和订阅，无法删除影片。", "经管理员确认后，可批量清理影片。"],
+    notes: [t("可以找片、查库存和存储空间。", "Search titles and check free space."), t("可以查片和订阅，无法删除影片。", "Search and subscribe. Deletion is off."), t("经管理员确认后，可批量清理影片。", "Delete movies after admin confirmation.")],
   },
   {
     name: "Home Assistant",
     access: [1, 1, 1],
-    notes: ["只能查询设备状态和历史记录。", "可以查空调和灯光状态，门锁与摄像头已过滤。", "适配器只读，管理员也不能操作开关。"],
+    notes: [t("只能查询设备状态和历史记录。", "Read device states and history."), t("可以查空调和灯光状态，门锁与摄像头已过滤。", "Check lights and AC. Cameras and locks are filtered out."), t("适配器只读，管理员也不能操作开关。", "Even admins get read-only access.")],
   },
   {
     name: "OpenSandbox",
     access: [1, 2, 2],
-    notes: ["只开放只读工具。", "可以在隔离环境分析附件，生成图表。", "可以在隔离环境分析附件和运行脚本。"],
+    notes: [t("只开放只读工具。", "Use read-only tools."), t("可以在隔离环境分析附件，生成图表。", "Analyze files and plot charts in a sandbox."), t("可以在隔离环境分析附件和运行脚本。", "Analyze files and run scripts in isolation.")],
   },
   {
     name: "ParrotBox",
     access: [1, 2, 3],
-    notes: ["不能生成或撤回分享页。", "可以生成语音日报，无法撤回已发布的页面。", "可以重新生成语音，或撤回已发布的分享页。"],
+    notes: [t("不能生成或撤回分享页。", "No publishing or revoking links."), t("可以生成语音日报，无法撤回已发布的页面。", "Publish audio recaps without revoking pages."), t("可以重新生成语音，或撤回已发布的分享页。", "Regenerate audio or revoke a page.")],
   },
-];
+]);
 const scope = ref(1);
 </script>
 
@@ -35,10 +37,10 @@ const scope = ref(1);
   <div class="permissions">
     <div class="top">
       <div>
-        <h3>谁可以做什么？</h3>
-        <p>切换聊天，试试看同一个助手的权限有何不同。</p>
+        <h3>{{ t("谁可以做什么？", "Who can do what?") }}</h3>
+        <p>{{ t("切换聊天，试试看同一个助手的权限有何不同。", "Switch chats to see how permissions change.") }}</p>
       </div>
-      <div class="switcher" role="group" aria-label="选择权限示例">
+      <div class="switcher" role="group" :aria-label="t('选择权限示例', 'Example chat permissions')">
         <button v-for="(name, i) in scopes" :key="name" type="button" :aria-pressed="scope === i" @click="scope = i">{{ name }}</button>
       </div>
     </div>
@@ -48,15 +50,15 @@ const scope = ref(1);
         <div class="levels">
           <span v-for="(label, i) in levels" :key="label" :class="{ enabled: row.access[scope]! > i }">
             <Check v-if="row.access[scope]! > i" aria-hidden="true" /><Minus v-else aria-hidden="true" />
-            <span class="sr-only">{{ row.access[scope]! > i ? '已授权' : '未授权' }}</span>{{ label }}
+            <span class="sr-only">{{ row.access[scope]! > i ? t('已授权', 'Granted ') : t('未授权', 'Denied ') }}</span>{{ label }}
           </span>
         </div>
         <p>{{ row.notes[scope] }}</p>
       </li>
     </ul>
     <div class="foot">
-      <p><ShieldCheck />以上为配置示例。系统会在工具调用前复核权限。</p>
-      <a :href="withBase('/guide/plugins-and-permissions')">查看授权指南<ArrowUpRight /></a>
+      <p><ShieldCheck />{{ t("以上为配置示例。系统会在工具调用前复核权限。", "Example settings. The server checks access before each call.") }}</p>
+      <a :href="localPath('/guide/plugins-and-permissions')">{{ t("查看授权指南", "Set permissions") }}<ArrowUpRight /></a>
     </div>
   </div>
 </template>

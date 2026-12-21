@@ -1,7 +1,11 @@
 <script setup lang="ts">
+import { useLocale } from "../composables/useLocale";
 import { computed, onBeforeUnmount, ref } from "vue";
 import { Bot, Check, ChevronDown, ChevronUp, Copy } from "lucide-vue-next";
 import { agentPrompts, type AgentPromptPreset } from "../data/agentPrompts";
+import { englishPrompts } from "../data/agentPrompts.en";
+
+const { en, t } = useLocale();
 
 const props = withDefaults(
   defineProps<{
@@ -13,7 +17,7 @@ const props = withDefaults(
   },
 );
 
-const preset = computed(() => agentPrompts[props.id]);
+const preset = computed(() => (en.value ? englishPrompts : agentPrompts)[props.id]);
 const copied = ref(false);
 const manualCopy = ref(false);
 let reset: ReturnType<typeof setTimeout>;
@@ -67,7 +71,7 @@ async function copyPrompt() {
         >
           <Check v-if="copied" class="h-3.5 w-3.5" />
           <Copy v-else class="h-3.5 w-3.5" />
-          <span aria-live="polite">{{ copied ? "已复制" : "复制提示词" }}</span>
+          <span aria-live="polite">{{ copied ? t("已复制", "Copied") : t("复制提示词", "Copy prompt") }}</span>
         </button>
         <button
           type="button"
@@ -75,7 +79,7 @@ async function copyPrompt() {
           :aria-expanded="expanded"
           @click="expanded = !expanded"
         >
-          <span>{{ expanded ? "收起" : "查看全文" }}</span>
+          <span>{{ expanded ? t("收起", "Collapse") : t("查看全文", "Read more") }}</span>
           <ChevronUp v-if="expanded" class="h-3.5 w-3.5" />
           <ChevronDown v-else class="h-3.5 w-3.5" />
         </button>
@@ -86,7 +90,7 @@ async function copyPrompt() {
       v-if="expanded"
       class="border-t border-slate-200/80 bg-slate-950/[0.03] px-4 py-3.5 sm:px-5 dark:border-white/10 dark:bg-black/35"
     >
-      <p v-if="manualCopy" role="status">无法访问剪贴板，请选中下方提示词手动复制。</p>
+      <p v-if="manualCopy" role="status">{{ t("无法访问剪贴板，请选中下方提示词手动复制。", "Clipboard access failed. Select the text below to copy it manually.") }}</p>
       <pre
         class="!m-0 max-h-[340px] overflow-auto font-mono text-[12px] leading-relaxed whitespace-pre-wrap break-all text-slate-800 dark:text-slate-200"
       >{{ preset.prompt.trim() }}</pre>

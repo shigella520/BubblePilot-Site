@@ -1,19 +1,22 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
-import { withBase } from "vitepress";
+import { useLocale } from "../composables/useLocale";
+import { englishScenarios } from "../data/scenarios.en";
 import {
   ArrowUpRight, BellRing, Brain, ChevronLeft, ChevronRight,
   Film, Home, Radio, ShieldCheck,
 } from "lucide-vue-next";
-import { scenarios } from "../data/scenarios";
+import { scenarios as chineseScenarios } from "../data/scenarios";
 import MessagePhone from "./MessagePhone.vue";
 
+const { en, t, localPath, groupName } = useLocale();
+const scenarios = computed(() => en.value ? englishScenarios : chineseScenarios);
 const icons = { media: Film, home: Home, schedule: BellRing, radio: Radio, memory: Brain };
 const track = ref<HTMLElement>();
 const stage = ref<HTMLElement>();
 const index = ref(0);
-const current = computed(() => scenarios[index.value]!);
-const count = scenarios.length;
+const current = computed(() => scenarios.value[index.value]!);
+const count = scenarios.value.length;
 let frame = 0;
 
 // CSS defines both the breakpoint and the sticky travel distance.
@@ -75,7 +78,7 @@ onBeforeUnmount(() => {
       ref="stage"
       class="scene-stage"
       role="region"
-      aria-label="iMessage 场景演示"
+      :aria-label="t('iMessage 场景演示', 'Sample iMessage chats')"
       :style="{ '--accent': current.color }"
       @keydown.left.prevent="select(index - 1)"
       @keydown.right.prevent="select(index + 1)"
@@ -83,7 +86,7 @@ onBeforeUnmount(() => {
       @touchend.passive="swipe"
       @touchcancel="start = undefined"
     >
-      <div class="tabs" role="group" aria-label="选择使用场景">
+      <div class="tabs" role="group" :aria-label="t('选择使用场景', 'Choose a scenario')">
         <button
           v-for="(item, i) in scenarios"
           :key="item.id"
@@ -111,7 +114,7 @@ onBeforeUnmount(() => {
             <div class="meta">
               <span><component :is="icons[item.id]" aria-hidden="true" /></span>
               {{ item.label }}
-              <small>{{ item.group }}</small>
+              <small>{{ groupName(item.group) }}</small>
             </div>
             <h3>{{ item.headline }}</h3>
             <p>{{ item.summary }}</p>
@@ -127,16 +130,16 @@ onBeforeUnmount(() => {
       </div>
 
       <div class="controls">
-        <button type="button" aria-label="上一个场景" @click="select(index - 1)"><ChevronLeft /></button>
+        <button type="button" :aria-label="t('上一个场景', 'Previous example')" @click="select(index - 1)"><ChevronLeft /></button>
         <span aria-live="polite" aria-atomic="true">
-          <span class="sr-only">{{ current.label }}，第</span>
+          <span class="sr-only">{{ current.label }} </span>
           <b>0{{ index + 1 }}</b> / 0{{ count }}
         </span>
-        <button type="button" aria-label="下一个场景" @click="select(index + 1)"><ChevronRight /></button>
+        <button type="button" :aria-label="t('下一个场景', 'Next example')" @click="select(index + 1)"><ChevronRight /></button>
         <div class="positions" aria-hidden="true">
           <span v-for="(_, n) in scenarios" :key="n" :class="{ on: n === index }" />
         </div>
-        <a :href="withBase(current.guide)">查看配置<ArrowUpRight /></a>
+        <a :href="localPath(current.guide)">{{ t("查看配置", "Setup guide") }}<ArrowUpRight /></a>
       </div>
     </div>
   </div>

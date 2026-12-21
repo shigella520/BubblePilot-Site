@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { useLocale } from "../composables/useLocale";
+import { computed, ref } from "vue";
 import {
   Activity,
   Cpu,
@@ -10,50 +11,52 @@ import {
   ShieldCheck,
 } from "lucide-vue-next";
 
-const steps = [
+const { t } = useLocale();
+
+const steps = computed(() => [
   {
     num: "01",
     en: "INGEST & DEDUP",
-    title: "入站去重",
-    desc: "BlueBubbles 消息转为带版本统一信封，按事件键幂等防重发。",
+    title: t("入站去重", "Ingest messages"),
+    desc: t("BlueBubbles 消息转为带版本统一信封，按事件键幂等防重发。", "Each BlueBubbles event gets a unique key so retries don’t send duplicate replies."),
     icon: Inbox,
   },
   {
     num: "02",
     en: "MULTIMODAL",
-    title: "语音与识图",
-    desc: "自动转写语音附件、读取原图与链接卡片，正文留存本地库。",
+    title: t("语音与识图", "Read attachments"),
+    desc: t("自动转写语音附件、读取原图与链接卡片，正文留存本地库。", "Transcribe voice notes and process pictures and link previews."),
     icon: FileAudio,
   },
   {
     num: "03",
     en: "MEMORY & AUTH",
-    title: "记忆与授权",
-    desc: "前缀注入隔离长期记忆，代码层按聊天物理裁剪未授权工具。",
+    title: t("记忆与授权", "Check access"),
+    desc: t("前缀注入隔离长期记忆，代码层按聊天物理裁剪未授权工具。", "Load this chat’s memory and filter the tools the model can see."),
     icon: ShieldCheck,
   },
   {
     num: "04",
     en: "LAN MCP TOOLS",
-    title: "内网协同",
-    desc: "直连家里的智能家居、私人影音库、代码沙箱与电台分享页。",
+    title: t("内网协同", "Call services"),
+    desc: t("直连家里的智能家居、私人影音库、代码沙箱与电台分享页。", "Query a device, search your library or run a task in a sandbox."),
     icon: Cpu,
   },
   {
     num: "05",
     en: "REPLY & AUDIT",
-    title: "回传与审计",
-    desc: "结果安全发回原 iMessage 聊天，全链路轨迹与耗时落库可查。",
+    title: t("回传与审计", "Send the reply"),
+    desc: t("结果安全发回原 iMessage 聊天，全链路轨迹与耗时落库可查。", "Reply in the original chat and record the result and timing."),
     icon: Send,
   },
-];
+]);
 
-const donutSlices = [
-  { label: "私人影音库（MoviePilot / Jellyfin）", pct: 36, color: "#8b5cf6", dash: "113.1 314.16", offset: "0" },
-  { label: "智能家居（Home Assistant）", pct: 24, color: "#f59e0b", dash: "75.4 314.16", offset: "-113.1" },
-  { label: "定时提醒与电台日报（ParrotBox）", pct: 22, color: "#0a84ff", dash: "69.1 314.16", offset: "-188.5" },
-  { label: "长期记忆与隔离沙箱（OpenSandbox）", pct: 18, color: "#10b981", dash: "56.5 314.16", offset: "-257.6" },
-];
+const donutSlices = computed(() => [
+  { label: t("私人影音库（MoviePilot / Jellyfin）", "MoviePilot and Jellyfin"), pct: 36, color: "#8b5cf6", dash: "113.1 314.16", offset: "0" },
+  { label: t("智能家居（Home Assistant）", "Home Assistant"), pct: 24, color: "#f59e0b", dash: "75.4 314.16", offset: "-113.1" },
+  { label: t("定时提醒与电台日报（ParrotBox）", "Reminders and audio recaps"), pct: 22, color: "#0a84ff", dash: "69.1 314.16", offset: "-188.5" },
+  { label: t("长期记忆与隔离沙箱（OpenSandbox）", "Memory and OpenSandbox"), pct: 18, color: "#10b981", dash: "56.5 314.16", offset: "-257.6" },
+]);
 
 const hoveredSlice = ref<number | null>(null);
 </script>
@@ -101,13 +104,13 @@ const hoveredSlice = ref<number | null>(null);
               <span>LOCAL-FIRST TOPOLOGY</span>
             </div>
             <h3 class="bp-card-h3 mt-1 text-slate-900 dark:text-white">
-              从 iMessage 到家庭服务
+              {{ t("从 iMessage 到家庭服务", "From Messages to your server") }}
             </h3>
           </div>
           <span
             class="rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 font-mono text-xs text-emerald-600 dark:text-emerald-300"
           >
-            PostgreSQL 16 · 自托管
+            {{ t("PostgreSQL 16 · 自托管", "PostgreSQL 16 · Self-hosted") }}
           </span>
         </div>
 
@@ -133,7 +136,7 @@ const hoveredSlice = ref<number | null>(null);
               font-family="monospace"
               font-weight="700"
             >
-              HOME LAN / PRIVATE NAS DOCKER NETWORK（100% 本地私有部署）
+              {{ t("HOME LAN / PRIVATE NAS DOCKER NETWORK（100% 本地私有部署）", "HOME NETWORK / SELF-HOSTED DOCKER SERVICES") }}
             </text>
 
             <!-- Animated flow lines -->
@@ -151,9 +154,9 @@ const hoveredSlice = ref<number | null>(null);
             <g transform="translate(14, 65)">
               <rect width="168" height="100" rx="16" class="fill-white stroke-[#0071e3] dark:fill-[#0f172a]" stroke-width="1.5" />
               <text x="16" y="28" fill="#0071e3" class="dark:fill-sky-400" font-size="10" font-family="monospace" font-weight="700">FAMILY ENTRY</text>
-              <text x="16" y="52" class="fill-slate-900 dark:fill-white" font-size="14" font-weight="700">iMessage 原生入口</text>
+              <text x="16" y="52" class="fill-slate-900 dark:fill-white" font-size="14" font-weight="700">{{ t("iMessage 原生入口", "Messages") }}</text>
               <text x="16" y="74" class="fill-slate-500 dark:fill-slate-400" font-size="11">iPhone · iPad · Mac</text>
-              <text x="16" y="90" class="fill-slate-500 dark:fill-slate-400" font-size="11">文字 / 语音 / 图片直达</text>
+              <text x="16" y="90" class="fill-slate-500 dark:fill-slate-400" font-size="11">{{ t("文字 / 语音 / 图片直达", "Text, voice and photos") }}</text>
             </g>
 
             <!-- Node 2: BlueBubbles -->
@@ -168,32 +171,32 @@ const hoveredSlice = ref<number | null>(null);
             <g transform="translate(466, 52)">
               <rect width="208" height="126" rx="18" class="fill-white stroke-[#0071e3] dark:fill-[#0d1b35] dark:stroke-sky-400" stroke-width="1.6" />
               <text x="16" y="26" fill="#0071e3" class="dark:fill-sky-400" font-size="10" font-family="monospace" font-weight="700">BUBBLEPILOT CORE</text>
-              <text x="16" y="49" class="fill-slate-900 dark:fill-white" font-size="14.5" font-weight="800">编排 · 记忆 · 硬权限</text>
+              <text x="16" y="49" class="fill-slate-900 dark:fill-white" font-size="14.5" font-weight="800">{{ t("编排 · 记忆 · 硬权限", "Flows · Memory · Access") }}</text>
               <rect x="16" y="62" width="176" height="22" rx="6" class="fill-emerald-500/12" />
-              <text x="24" y="77" class="fill-emerald-700 dark:fill-emerald-300" font-size="10.5" font-weight="600">代码级三色权限裁剪 &amp; 403 复检</text>
+              <text x="24" y="77" class="fill-emerald-700 dark:fill-emerald-300" font-size="10.5" font-weight="600">{{ t("代码级三色权限裁剪 & 403 复检", "Tool filters and access checks") }}</text>
               <rect x="16" y="90" width="176" height="22" rx="6" class="fill-sky-500/12" />
-              <text x="24" y="105" class="fill-sky-700 dark:fill-sky-200" font-size="10.5">PostgreSQL 归档 / 记忆 / 审计</text>
+              <text x="24" y="105" class="fill-sky-700 dark:fill-sky-200" font-size="10.5">{{ t("PostgreSQL 归档 / 记忆 / 审计", "PostgreSQL archives and audit logs") }}</text>
             </g>
 
             <!-- Node 4A: MoviePilot + Jellyfin -->
             <g transform="translate(756, 46)">
               <rect width="194" height="44" rx="12" class="fill-violet-50 stroke-violet-400/60 dark:fill-[#1a1333] dark:stroke-violet-500/60" />
               <text x="14" y="20" class="fill-violet-700 dark:fill-violet-300" font-size="11.5" font-weight="700">MoviePilot + Jellyfin</text>
-              <text x="14" y="35" class="fill-slate-600 dark:fill-slate-400" font-size="10">私人影音库 · 查片 / 订阅 / 清盘</text>
+              <text x="14" y="35" class="fill-slate-600 dark:fill-slate-400" font-size="10">{{ t("私人影音库 · 查片 / 订阅 / 清盘", "Search and subscribe") }}</text>
             </g>
 
             <!-- Node 4B: Home Assistant -->
             <g transform="translate(756, 94)">
               <rect width="194" height="44" rx="12" class="fill-amber-50 stroke-amber-400/60 dark:fill-[#231a0d] dark:stroke-amber-500/60" />
               <text x="14" y="20" class="fill-amber-700 dark:fill-amber-300" font-size="11.5" font-weight="700">Home Assistant</text>
-              <text x="14" y="35" class="fill-slate-600 dark:fill-slate-400" font-size="10">智能家居 · 实体黑名单硬隔离</text>
+              <text x="14" y="35" class="fill-slate-600 dark:fill-slate-400" font-size="10">{{ t("智能家居 · 实体黑名单硬隔离", "Device status and history") }}</text>
             </g>
 
             <!-- Node 4C: Sandbox + ParrotBox -->
             <g transform="translate(756, 142)">
               <rect width="194" height="44" rx="12" class="fill-emerald-50 stroke-emerald-400/60 dark:fill-[#0d231d] dark:stroke-emerald-500/60" />
               <text x="14" y="20" class="fill-emerald-700 dark:fill-emerald-300" font-size="11.5" font-weight="700">OpenSandbox &amp; ParrotBox</text>
-              <text x="14" y="35" class="fill-slate-600 dark:fill-slate-400" font-size="10">隔离 Python 沙箱 · 电台语音分享页</text>
+              <text x="14" y="35" class="fill-slate-600 dark:fill-slate-400" font-size="10">{{ t("隔离 Python 沙箱 · 电台语音分享页", "Python sandbox and audio recaps") }}</text>
             </g>
           </svg>
         </div>
@@ -207,7 +210,7 @@ const hoveredSlice = ref<number | null>(null);
               SCENARIO BREAKDOWN
             </div>
             <h3 class="bp-card-h3 mt-1 text-slate-900 dark:text-white">
-              插件调用分布示例
+              {{ t("插件调用分布示例", "Sample tool usage") }}
             </h3>
           </div>
           <Activity class="h-4 w-4 text-slate-400" />
@@ -247,7 +250,7 @@ const hoveredSlice = ref<number | null>(null);
                 {{ hoveredSlice !== null ? `${donutSlices[hoveredSlice]!.pct}%` : "100%" }}
               </span>
               <span class="text-[11px] text-slate-500 dark:text-slate-400">
-                {{ hoveredSlice !== null ? "该类占比" : "全部调用" }}
+                {{ hoveredSlice !== null ? t("该类占比", "Share") : t("全部调用", "Total") }}
               </span>
             </div>
           </div>
@@ -290,17 +293,17 @@ const hoveredSlice = ref<number | null>(null);
             COST &amp; RELIABILITY
           </div>
           <h3 class="bp-card-h3 mt-1 text-slate-900 dark:text-white">
-            缓存与模型切换示例
+            {{ t("缓存与模型切换示例", "Cache and failover examples") }}
           </h3>
           <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            这些数值用于说明指标含义，实际表现取决于模型、网络与聊天内容。
+            {{ t("这些数值用于说明指标含义，实际表现取决于模型、网络与聊天内容。", "These are sample values. Results depend on your model, network and messages.") }}
           </p>
         </div>
 
         <div class="mt-6 space-y-4 text-xs">
           <div>
             <div class="mb-1.5 flex justify-between font-medium">
-              <span class="text-slate-700 dark:text-slate-200">提示词缓存命中率</span>
+              <span class="text-slate-700 dark:text-slate-200">{{ t("提示词缓存命中率", "Prompt cache hit rate") }}</span>
               <span class="font-mono font-bold text-emerald-500">92.4%</span>
             </div>
             <div class="h-3 overflow-hidden rounded-full bg-slate-200/70 dark:bg-white/10">
@@ -310,7 +313,7 @@ const hoveredSlice = ref<number | null>(null);
 
           <div>
             <div class="mb-1.5 flex justify-between font-medium">
-              <span class="text-slate-700 dark:text-slate-200">记忆压缩重试节省的 Token</span>
+              <span class="text-slate-700 dark:text-slate-200">{{ t("记忆压缩重试节省的 Token", "Tokens saved on memory retries") }}</span>
               <span class="font-mono font-bold text-sky-500">64%</span>
             </div>
             <div class="h-3 overflow-hidden rounded-full bg-slate-200/70 dark:bg-white/10">
@@ -320,7 +323,7 @@ const hoveredSlice = ref<number | null>(null);
 
           <div>
             <div class="mb-1.5 flex justify-between font-medium">
-              <span class="text-slate-700 dark:text-slate-200">切换备用模型耗时（以 1 秒为刻度）</span>
+              <span class="text-slate-700 dark:text-slate-200">{{ t("切换备用模型耗时（以 1 秒为刻度）", "Time to switch models (1 s scale)") }}</span>
               <span class="font-mono font-bold text-amber-500">0.8 s</span>
             </div>
             <div class="h-3 overflow-hidden rounded-full bg-slate-200/70 dark:bg-white/10">
@@ -330,7 +333,7 @@ const hoveredSlice = ref<number | null>(null);
 
           <div>
             <div class="mb-1.5 flex justify-between font-medium">
-              <span class="text-slate-700 dark:text-slate-200">未授权调用拦截比例</span>
+              <span class="text-slate-700 dark:text-slate-200">{{ t("未授权调用拦截比例", "Blocked unauthorized calls") }}</span>
               <span class="font-mono font-bold text-emerald-500">100%</span>
             </div>
             <div class="h-3 overflow-hidden rounded-full bg-slate-200/70 dark:bg-white/10">

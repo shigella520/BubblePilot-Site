@@ -2,6 +2,11 @@
 import { withBase } from "vitepress";
 import { ChevronLeft, ChevronRight, Mic, Plus, Video } from "lucide-vue-next";
 import type { Scenario } from "../data/scenarios";
+import { useLocale } from "../composables/useLocale";
+
+const { t, groupName } = useLocale();
+const names = { 我: "Me", 小泡: "Pip", 妈妈: "Mom", 阿哲: "Sam", 林晓: "Alex" };
+const initials: Record<string, string> = { 妈: "M", 爸: "D", 哲: "S", 晓: "A" };
 
 defineProps<{ scene: Scenario }>();
 const members = {
@@ -12,7 +17,7 @@ const waveform = [5, 9, 15, 8, 14, 18, 11, 6, 12, 17, 9, 6, 10, 14, 18, 12, 8, 1
 </script>
 
 <template>
-  <div class="device" role="group" :aria-label="`iMessage 示例 · ${scene.group}`">
+  <div class="device" role="group" :aria-label="`iMessage · ${groupName(scene.group)}`">
     <div :key="scene.id" class="ripple" aria-hidden="true" />
     <div class="frame">
       <div class="screen">
@@ -36,10 +41,10 @@ const waveform = [5, 9, 15, 8, 14, 18, 11, 6, 12, 17, 9, 6, 10, 14, 18, 12, 8, 1
             <div class="faces" aria-hidden="true">
               <span v-for="name in members[scene.group]" :key="name" class="avatar" :data-member="name">
                 <img v-if="name === '泡'" :src="withBase('/bubblepilot-icon.png')" alt="" />
-                <template v-else>{{ name }}</template>
+                <template v-else>{{ t(name, initials[name] ?? name) }}</template>
               </span>
             </div>
-            <div class="group-name">{{ scene.group }}<ChevronRight /></div>
+            <div class="group-name">{{ groupName(scene.group) }}<ChevronRight /></div>
           </div>
           <Video class="camera" aria-hidden="true" />
         </div>
@@ -49,15 +54,15 @@ const waveform = [5, 9, 15, 8, 14, 18, 11, 6, 12, 17, 9, 6, 10, 14, 18, 12, 8, 1
             <div v-if="msg.time" class="timestamp">{{ msg.time }}</div>
             <div v-if="msg.from === '我'" class="outgoing bp-bubble-enter" :style="{ animationDelay: i * 40 + 'ms' }">
               <div class="bubble">{{ msg.text }}</div>
-              <div class="receipt">已送达</div>
+              <div class="receipt">{{ t("已送达", "Delivered") }}</div>
             </div>
             <div v-else class="incoming bp-bubble-enter" :style="{ animationDelay: i * 40 + 'ms' }">
               <span class="avatar" :data-member="msg.from.slice(-1)" aria-hidden="true">
                 <img v-if="msg.from === '小泡'" :src="withBase('/bubblepilot-icon.png')" alt="" />
-                <template v-else>{{ msg.from.slice(-1) }}</template>
+                <template v-else>{{ t(msg.from.slice(-1), names[msg.from].charAt(0)) }}</template>
               </span>
               <div class="message">
-                <div class="sender">{{ msg.from }}</div>
+                <div class="sender">{{ t(msg.from, names[msg.from]) }}</div>
                 <div v-if="msg.attachment === 'voice'" class="bubble audio">
                   <div class="player">
                     <span class="play" />
@@ -89,9 +94,9 @@ const waveform = [5, 9, 15, 8, 14, 18, 11, 6, 12, 17, 9, 6, 10, 14, 18, 12, 8, 1
                   <div v-if="msg.attachment === 'radio'" class="radio">
                     <div class="player">
                       <img :src="withBase('/evening-narrow.webp')" alt="" />
-                      <span class="play" />北山电台 <small>03:18</small>
+                      <span class="play" />{{ t("北山电台", "Trail Radio") }} <small>03:18</small>
                     </div>
-                    <strong>周末徒步群日报 · 12 月 20 日</strong>
+                    <strong>{{ t("周末徒步群日报 · 12 月 20 日", "Trail Club · Dec 20") }}</strong>
                     <small>parrotbox.local</small>
                   </div>
                 </template>
@@ -101,7 +106,7 @@ const waveform = [5, 9, 15, 8, 14, 18, 11, 6, 12, 17, 9, 6, 10, 14, 18, 12, 8, 1
         </div>
         <div class="composer" aria-hidden="true">
           <Plus />
-          <span>iMessage 信息<Mic /></span>
+          <span>{{ t("iMessage 信息", "iMessage") }}<Mic /></span>
         </div>
         <div class="home-bar" />
       </div>

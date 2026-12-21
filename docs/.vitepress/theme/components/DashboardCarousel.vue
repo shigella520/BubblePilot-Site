@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useLocale } from "../composables/useLocale";
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { withBase } from "vitepress";
 import {
@@ -14,6 +15,8 @@ import {
   ShieldCheck,
 } from "lucide-vue-next";
 
+const { t } = useLocale();
+
 interface SlideMeta {
   id: string;
   tab: string;
@@ -24,68 +27,68 @@ interface SlideMeta {
   bullets: string[];
 }
 
-const slides: SlideMeta[] = [
+const slides = computed<SlideMeta[]>(() => [
   {
     id: "overview",
-    tab: "总览",
+    tab: t("总览", "Overview"),
     url: "bubblepilot.local / dashboard",
-    badge: "运行示例 · 01 / 04",
-    title: "查看消息、模型与插件状态",
+    badge: t("运行示例 · 01 / 04", "System health · 01 / 04"),
+    title: t("查看消息、模型与插件状态", "See what’s running"),
     subtitle:
-      "对照七天的缓存命中率，检查模型响应和家庭服务的连接情况。",
+      t("对照七天的缓存命中率，检查模型响应和家庭服务的连接情况。", "Review a week of cache hits, response times and connections to your home services."),
     bullets: [
-      "92.4% 前缀缓存命中率曲线",
-      "家庭群 / 好友群活跃分布",
-      "7 个内网 MCP 适配器实时探活",
-      "主备模型异常 <1s 自动降级",
+      t("92.4% 前缀缓存命中率曲线", "Cache hit rate over time"),
+      t("家庭群 / 好友群活跃分布", "Activity by chat"),
+      t("7 个内网 MCP 适配器实时探活", "Local MCP health checks"),
+      t("主备模型异常 <1s 自动降级", "Model failover"),
     ],
   },
   {
     id: "workflow",
-    tab: "工作流",
+    tab: t("工作流", "Flows"),
     url: "bubblepilot.local / workflows / family-bot",
-    badge: "节点编排 · 02 / 04",
-    title: "追踪工作流的每一步",
+    badge: t("节点编排 · 02 / 04", "Workflows · 02 / 04"),
+    title: t("追踪工作流的每一步", "Trace a reply step by step"),
     subtitle:
-      "从消息去重、语音转写到工具调用，逐个节点检查耗时和结果。",
+      t("从消息去重、语音转写到工具调用，逐个节点检查耗时和结果。", "Follow a message from deduplication to transcription, tool calls and delivery."),
     bullets: [
-      "统一消息信封幂等防重发",
-      "支持语音转写与原生多模态识图",
-      "后台异步重试不卡前端超时",
-      "节点耗时与 Token 精细诊断",
+      t("统一消息信封幂等防重发", "Duplicate detection"),
+      t("支持语音转写与原生多模态识图", "Voice and image processing"),
+      t("后台异步重试不卡前端超时", "Retries in the background"),
+      t("节点耗时与 Token 精细诊断", "Time and tokens per node"),
     ],
   },
   {
     id: "memory",
-    tab: "记忆",
+    tab: t("记忆", "Memory"),
     url: "bubblepilot.local / automation / role-memory",
-    badge: "透明可控 · 03 / 04",
-    title: "管理每个群的独立记忆",
+    badge: t("透明可控 · 03 / 04", "Memory · 03 / 04"),
+    title: t("管理每个群的独立记忆", "Review what each chat remembers"),
     subtitle:
-      "查看偏好和待办，锁定重要约定。需要时可以回到之前的版本。",
+      t("查看偏好和待办，锁定重要约定。需要时可以回到之前的版本。", "Check preferences, lock plans and restore earlier versions."),
     bullets: [
-      "单聊与全局认知双层隔离",
-      "玩梗起哄与跨群泄露自动拦截",
-      "85% 软目标 + 2 轮无日志纯压缩",
-      "不可变版本历史与证据消息溯源",
+      t("单聊与全局认知双层隔离", "Separate chat and bot memory"),
+      t("玩梗起哄与跨群泄露自动拦截", "Filters for jokes and private details"),
+      t("85% 软目标 + 2 轮无日志纯压缩", "Two compression passes"),
+      t("不可变版本历史与证据消息溯源", "History with source messages"),
     ],
   },
   {
     id: "permissions",
-    tab: "权限",
+    tab: t("权限", "Access"),
     url: "bubblepilot.local / plugins / authorizations",
-    badge: "授权策略 · 04 / 04",
-    title: "按聊天分配插件权限",
+    badge: t("授权策略 · 04 / 04", "Permissions · 04 / 04"),
+    title: t("按聊天分配插件权限", "Choose tools for each chat"),
     subtitle:
-      "允许家人在群里查片和订阅，把删除影片的权限留给管理员私聊。",
+      t("允许家人在群里查片和订阅，把删除影片的权限留给管理员私聊。", "Let your family request movies and keep deletion in a private admin chat."),
     bullets: [
-      "三色风险分层批量授权",
-      "默认规则继承 + 单聊特例覆盖",
-      "Schema 过滤未授权工具",
-      "撤销授权后拦截并记录",
+      t("三色风险分层批量授权", "Three risk levels"),
+      t("默认规则继承 + 单聊特例覆盖", "Per-chat overrides"),
+      t("Schema 过滤未授权工具", "Filtered tool lists"),
+      t("撤销授权后拦截并记录", "Revocation checks and logs"),
     ],
   },
-];
+]);
 
 const activeIndex = ref(0);
 const trackRef = ref<HTMLElement | null>(null);
@@ -93,10 +96,10 @@ const frameRef = ref<HTMLElement | null>(null);
 const scrollTilt = ref(0);
 const scrollScale = ref(1);
 
-const currentSlide = computed(() => slides[activeIndex.value] ?? slides[0]!);
+const currentSlide = computed(() => slides.value[activeIndex.value] ?? slides.value[0]!);
 
 function scrollToSlide(idx: number) {
-  const clamped = (idx + slides.length) % slides.length;
+  const clamped = (idx + slides.value.length) % slides.value.length;
   activeIndex.value = clamped;
   const el = trackRef.value;
   if (el) {
@@ -115,7 +118,7 @@ function handleTrackScroll() {
     const el = trackRef.value;
     if (!el || el.clientWidth === 0) return;
     const idx = Math.round(el.scrollLeft / el.clientWidth);
-    if (idx >= 0 && idx < slides.length && idx !== activeIndex.value) {
+    if (idx >= 0 && idx < slides.value.length && idx !== activeIndex.value) {
       activeIndex.value = idx;
     }
   });
@@ -209,12 +212,12 @@ onBeforeUnmount(() => {
 
         <div class="flex items-center gap-1.5">
           <span class="mr-1 text-xs text-slate-500 dark:text-slate-400">
-            示例数据
+            {{ t("示例数据", "Sample data") }}
           </span>
           <button
             type="button"
             class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-sky-400 hover:text-slate-900 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
-            aria-label="上一页"
+            :aria-label="t('上一页', 'Previous slide')"
             @click="scrollToSlide(activeIndex - 1)"
           >
             <ChevronLeft class="h-4 w-4" />
@@ -222,7 +225,7 @@ onBeforeUnmount(() => {
           <button
             type="button"
             class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition hover:border-sky-400 hover:text-slate-900 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:bg-white/10 dark:hover:text-white"
-            aria-label="下一页"
+            :aria-label="t('下一页', 'Next slide')"
             @click="scrollToSlide(activeIndex + 1)"
           >
             <ChevronRight class="h-4 w-4" />
@@ -248,7 +251,7 @@ onBeforeUnmount(() => {
                   BubblePilot
                 </div>
                 <div class="text-[10px] font-medium text-emerald-600 dark:text-emerald-400">
-                  ● NAS 私有运行中
+                  {{ t("● NAS 私有运行中", "● Running on NAS") }}
                 </div>
               </div>
             </div>
@@ -285,7 +288,7 @@ onBeforeUnmount(() => {
               <span class="font-medium text-emerald-600 dark:text-emerald-400">200 OK</span>
             </div>
             <div class="mt-1.5 flex items-center justify-between text-slate-500 dark:text-slate-400">
-              <span>MCP 容器</span>
+              <span>{{ t("MCP 容器", "MCP services") }}</span>
               <span class="font-medium text-sky-600 dark:text-sky-300">7 / 7 Ready</span>
             </div>
           </div>
@@ -304,34 +307,34 @@ onBeforeUnmount(() => {
                 <div
                   class="rounded-2xl border border-slate-200/80 bg-[#f8f9fc] p-3.5 dark:border-white/8 dark:bg-white/[0.03]"
                 >
-                  <div class="text-[11px] text-slate-500 dark:text-slate-400">今日归档消息</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400">{{ t("今日归档消息", "Messages today") }}</div>
                   <div class="mt-1 text-2xl font-extrabold text-slate-900 dark:text-white">348</div>
                   <div class="mt-0.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
-                    100% 本地落库
+                    {{ t("100% 本地落库", "Stored locally") }}
                   </div>
                 </div>
                 <div
                   class="rounded-2xl border border-slate-200/80 bg-[#f8f9fc] p-3.5 dark:border-white/8 dark:bg-white/[0.03]"
                 >
-                  <div class="text-[11px] text-slate-500 dark:text-slate-400">Prompt 缓存命中</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400">{{ t("Prompt 缓存命中", "Cache hits") }}</div>
                   <div class="mt-1 text-2xl font-extrabold text-[#0071e3] dark:text-sky-400">92.4%</div>
-                  <div class="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">省 68% 重复消耗</div>
+                  <div class="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">{{ t("省 68% 重复消耗", "68% fewer tokens") }}</div>
                 </div>
                 <div
                   class="rounded-2xl border border-slate-200/80 bg-[#f8f9fc] p-3.5 dark:border-white/8 dark:bg-white/[0.03]"
                 >
-                  <div class="text-[11px] text-slate-500 dark:text-slate-400">活跃插件工具</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400">{{ t("活跃插件工具", "Active tools") }}</div>
                   <div class="mt-1 text-2xl font-extrabold text-slate-900 dark:text-white">39</div>
                   <div class="mt-0.5 text-[11px] font-medium text-amber-600 dark:text-amber-300">
-                    0 项待复核
+                    {{ t("0 项待复核", "No pending reviews") }}
                   </div>
                 </div>
                 <div
                   class="rounded-2xl border border-slate-200/80 bg-[#f8f9fc] p-3.5 dark:border-white/8 dark:bg-white/[0.03]"
                 >
-                  <div class="text-[11px] text-slate-500 dark:text-slate-400">平均首字响应</div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400">{{ t("平均首字响应", "First token") }}</div>
                   <div class="mt-1 text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">1.2s</div>
-                  <div class="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">支持备用模型</div>
+                  <div class="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">{{ t("支持备用模型", "Fallback enabled") }}</div>
                 </div>
               </div>
 
@@ -343,10 +346,10 @@ onBeforeUnmount(() => {
                   <div class="flex items-center justify-between">
                     <div>
                       <div class="text-xs font-semibold text-slate-900 dark:text-white">
-                        7 日缓存命中率
+                        {{ t("7 日缓存命中率", "Cache hits · 7 days") }}
                       </div>
                       <div class="text-[11px] text-slate-500 dark:text-slate-400">
-                        固定记忆前缀与工具列表
+                        {{ t("固定记忆前缀与工具列表", "Stable tool and memory prefix") }}
                       </div>
                     </div>
                     <span
@@ -403,7 +406,7 @@ onBeforeUnmount(() => {
                   class="hidden lg:block rounded-2xl border border-slate-200/80 bg-[#f8f9fc] p-4 lg:col-span-5 dark:border-white/8 dark:bg-white/[0.03]"
                 >
                   <div class="text-xs font-semibold text-slate-900 dark:text-white">
-                    局域网插件实时状态
+                    {{ t("局域网插件实时状态", "Local plugin status") }}
                   </div>
                   <div class="mt-3 space-y-2 text-xs">
                     <div
@@ -460,12 +463,12 @@ onBeforeUnmount(() => {
               >
                 <div class="mb-3 flex items-center justify-between text-xs">
                   <span class="font-semibold text-slate-900 dark:text-white">
-                    Vue Flow 可视化执行编排
+                    {{ t("Vue Flow 可视化执行编排", "Workflow trace") }}
                   </span>
                   <span
                     class="rounded-full bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-emerald-700 dark:text-emerald-300"
                   >
-                    execution #8f2c · 幂等锁已验证
+                    {{ t("execution #8f2c · 幂等锁已验证", "Run #8f2c · Lock verified") }}
                   </span>
                 </div>
                 <svg viewBox="0 0 640 185" class="w-full">
@@ -479,22 +482,22 @@ onBeforeUnmount(() => {
                   <g transform="translate(10, 20)">
                     <rect width="108" height="64" rx="12" class="fill-white stroke-sky-500/50 dark:fill-[#0f172a]" />
                     <text x="12" y="25" fill="#0a84ff" font-size="10" font-weight="700">TRIGGER</text>
-                    <text x="12" y="45" class="fill-slate-900 dark:fill-slate-50" font-size="12" font-weight="600">入站消息去重</text>
+                    <text x="12" y="45" class="fill-slate-900 dark:fill-slate-50" font-size="12" font-weight="600">{{ t("入站消息去重", "Deduplicate") }}</text>
                   </g>
                   <g transform="translate(172, 20)">
                     <rect width="120" height="64" rx="12" class="fill-white stroke-violet-500/50 dark:fill-[#0f172a]" />
                     <text x="12" y="25" fill="#8b5cf6" font-size="10" font-weight="700">MULTIMODAL</text>
-                    <text x="12" y="45" class="fill-slate-900 dark:fill-slate-50" font-size="12" font-weight="600">语音转写与识图</text>
+                    <text x="12" y="45" class="fill-slate-900 dark:fill-slate-50" font-size="12" font-weight="600">{{ t("语音转写与识图", "Voice and images") }}</text>
                   </g>
                   <g transform="translate(346, 20)">
                     <rect width="120" height="64" rx="12" class="fill-white stroke-emerald-500/55 dark:fill-[#0f172a]" />
                     <text x="12" y="25" fill="#10b981" font-size="10" font-weight="700">AGENT LOOP</text>
-                    <text x="12" y="45" class="fill-slate-900 dark:fill-slate-50" font-size="12" font-weight="600">记忆 + MCP 协同</text>
+                    <text x="12" y="45" class="fill-slate-900 dark:fill-slate-50" font-size="12" font-weight="600">{{ t("记忆 + MCP 协同", "Memory and tools") }}</text>
                   </g>
                   <g transform="translate(520, 20)">
                     <rect width="110" height="64" rx="12" fill="#0a84ff" />
                     <text x="12" y="25" fill="#dbeafe" font-size="10" font-weight="700">DELIVERY</text>
-                    <text x="12" y="45" fill="#ffffff" font-size="12" font-weight="600">iMessage 回复</text>
+                    <text x="12" y="45" fill="#ffffff" font-size="12" font-weight="600">{{ t("iMessage 回复", "Reply in Messages") }}</text>
                   </g>
                   <g transform="translate(88, 108)">
                     <rect width="244" height="58" rx="12" class="fill-emerald-50 stroke-emerald-500/50 dark:fill-[#091916]" />
@@ -502,7 +505,7 @@ onBeforeUnmount(() => {
                       CODE-LEVEL HARD GUARDRAIL
                     </text>
                     <text x="14" y="44" class="fill-slate-700 dark:fill-slate-200" font-size="11.5">
-                      作用域算权 → Schema 裁剪 → 403 复检
+                      {{ t("作用域算权 → Schema 裁剪 → 403 复检", "Check access → Filter tools → Recheck") }}
                     </text>
                   </g>
                 </svg>
@@ -510,16 +513,16 @@ onBeforeUnmount(() => {
 
               <div class="grid grid-cols-3 gap-1.5 text-xs sm:gap-3">
                 <div class="rounded-xl border border-slate-200/80 bg-[#f8f9fc] p-3 dark:border-white/8 dark:bg-white/[0.03]">
-                  <div class="text-slate-500 dark:text-slate-400">入站标准化</div>
+                  <div class="text-slate-500 dark:text-slate-400">{{ t("入站标准化", "Normalize") }}</div>
                   <div class="mt-1 font-mono font-semibold text-emerald-600 dark:text-emerald-400">14 ms ✓</div>
                 </div>
                 <div class="rounded-xl border border-slate-200/80 bg-[#f8f9fc] p-3 dark:border-white/8 dark:bg-white/[0.03]">
-                  <div class="text-slate-500 dark:text-slate-400">MCP 工具调用</div>
+                  <div class="text-slate-500 dark:text-slate-400">{{ t("MCP 工具调用", "MCP call") }}</div>
                   <div class="mt-1 font-mono font-semibold text-[#0071e3] dark:text-sky-400">1.1 s (2 calls)</div>
                 </div>
                 <div class="rounded-xl border border-slate-200/80 bg-[#f8f9fc] p-3 dark:border-white/8 dark:bg-white/[0.03]">
-                  <div class="text-slate-500 dark:text-slate-400">失败后台重试</div>
-                  <div class="mt-1 font-mono font-semibold text-amber-600 dark:text-amber-300">已开启</div>
+                  <div class="text-slate-500 dark:text-slate-400">{{ t("失败后台重试", "Retry") }}</div>
+                  <div class="mt-1 font-mono font-semibold text-amber-600 dark:text-amber-300">{{ t("已开启", "On") }}</div>
                 </div>
               </div>
             </div>
@@ -535,11 +538,11 @@ onBeforeUnmount(() => {
                   <div class="flex items-center gap-2">
                     <Brain class="h-4 w-4 text-[#0071e3] dark:text-sky-400" />
                     <span class="text-sm font-semibold text-slate-900 dark:text-white">
-                      CHAT_MEMORY · 幸福小窝（v12）
+                      {{ t("CHAT_MEMORY · 幸福小窝（v12）", "CHAT_MEMORY · Family (v12)") }}
                     </span>
                   </div>
                   <span class="font-mono text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                    1,640 / 2,000 字符（软目标 85%）
+                    {{ t("1,640 / 2,000 字符（软目标 85%）", "1,640 / 2,000 characters · 85% target") }}
                   </span>
                 </div>
                 <div class="mt-2.5 h-2 overflow-hidden rounded-full bg-slate-200/90 dark:bg-white/10">
@@ -549,15 +552,15 @@ onBeforeUnmount(() => {
                 <div
                   class="mt-3 space-y-1.5 rounded-xl border border-slate-200/70 bg-white p-3.5 font-mono text-xs leading-relaxed text-slate-700 dark:border-white/8 dark:bg-[#050814] dark:text-slate-300"
                 >
-                  <div class="font-bold text-[#0071e3] dark:text-sky-400">## 成员印象与偏好</div>
-                  <div>- 爸爸：偏爱硬科幻与纪录片，客厅电视优先播放 4K</div>
-                  <div>- 妈妈：习惯在群里发语音点片，不喜欢恐怖惊悚题材</div>
-                  <div class="pt-1 font-bold text-[#0071e3] dark:text-sky-400">## 群聊背景与有效约定</div>
+                  <div class="font-bold text-[#0071e3] dark:text-sky-400">{{ t("## 成员印象与偏好", "## Preferences") }}</div>
+                  <div>{{ t("- 爸爸：偏爱硬科幻与纪录片，客厅电视优先播放 4K", "– Dad likes sci-fi and documentaries in 4K.") }}</div>
+                  <div>{{ t("- 妈妈：习惯在群里发语音点片，不喜欢恐怖惊悚题材", "– Mom sends voice requests and skips horror movies.") }}</div>
+                  <div class="pt-1 font-bold text-[#0071e3] dark:text-sky-400">{{ t("## 群聊背景与有效约定", "## Plans") }}</div>
                   <div class="rounded bg-amber-500/12 px-2 py-1 text-amber-800 dark:text-amber-200">
-                    - [锁定] 每周五 18:00 自动检查家庭影音库追剧进度并提醒选片
+                    {{ t("- [锁定] 每周五 18:00 自动检查家庭影音库追剧进度并提醒选片", "– [Locked] Check the library every Friday at 6 pm for movie night.") }}
                   </div>
-                  <div class="pt-1 font-bold text-[#0071e3] dark:text-sky-400">## 持续跟进事项</div>
-                  <div>- 已订阅《星际远航》（2026），下载刮削完成后自动通知全群</div>
+                  <div class="pt-1 font-bold text-[#0071e3] dark:text-sky-400">{{ t("## 持续跟进事项", "## Follow-up") }}</div>
+                  <div>{{ t("- 已订阅《星际远航》（2026），下载刮削完成后自动通知全群", "– Notify the family when Starbound (2026) arrives.") }}</div>
                 </div>
               </div>
 
@@ -566,13 +569,13 @@ onBeforeUnmount(() => {
                   class="flex items-center gap-2 rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-3.5 py-2.5 text-emerald-800 dark:text-emerald-200"
                 >
                   <CheckCircle2 class="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                  <span>玩梗起哄自动拦截 · 未污染长期记忆</span>
+                  <span>{{ t("玩梗起哄自动拦截 · 未污染长期记忆", "Jokes filtered out") }}</span>
                 </div>
                 <div
                   class="flex items-center gap-2 rounded-xl border border-sky-500/25 bg-sky-500/10 px-3.5 py-2.5 text-sky-800 dark:text-sky-200"
                 >
                   <ShieldCheck class="h-4 w-4 shrink-0 text-sky-600 dark:text-sky-400" />
-                  <span>跨群隔离 · 版本 Diff 一键回滚</span>
+                  <span>{{ t("跨群隔离 · 版本 Diff 一键回滚", "Version history and rollback") }}</span>
                 </div>
               </div>
             </div>
@@ -583,17 +586,17 @@ onBeforeUnmount(() => {
             <div class="space-y-3.5">
               <div class="flex items-center justify-between text-xs">
                 <span class="font-semibold text-slate-900 dark:text-white">
-                  多维度三色风险授权预览
+                  {{ t("多维度三色风险授权预览", "Tool access by chat") }}
                 </span>
                 <span class="text-slate-500 dark:text-slate-400">
-                  绿=只读 · 黄=写入 · 红=高危
+                  {{ t("绿=只读 · 黄=写入 · 红=高危", "Read · Write · High risk") }}
                 </span>
               </div>
               <div
                 v-for="row in [
-                  { scope: '默认基线规则', mp: [1, 0, 0], ha: [1, 0, 0], pb: [1, 0, 0] },
-                  { scope: '幸福小窝（家庭群）', mp: [1, 1, 0], ha: [1, 0, 0], pb: [1, 1, 0] },
-                  { scope: '管理员私聊', mp: [1, 1, 1], ha: [1, 0, 0], pb: [1, 1, 1] },
+                  { scope: t('默认基线规则', 'Default'), mp: [1, 0, 0], ha: [1, 0, 0], pb: [1, 0, 0] },
+                  { scope: t('幸福小窝（家庭群）', 'Family'), mp: [1, 1, 0], ha: [1, 0, 0], pb: [1, 1, 0] },
+                  { scope: t('管理员私聊', 'Admin DM'), mp: [1, 1, 1], ha: [1, 0, 0], pb: [1, 1, 1] },
                 ]"
                 :key="row.scope"
                 class="grid grid-cols-4 items-center gap-3 rounded-2xl border border-slate-200/80 bg-[#f8f9fc] px-4 py-3.5 text-xs dark:border-white/8 dark:bg-white/[0.03]"
@@ -627,7 +630,7 @@ onBeforeUnmount(() => {
               <div
                 class="rounded-2xl border border-emerald-500/25 bg-emerald-500/10 p-3.5 text-xs text-emerald-800 dark:text-emerald-200"
               >
-                MP 代表 MoviePilot，HA 代表 Home Assistant，PB 代表 ParrotBox。灰色方块表示未授权或不支持。
+                {{ t("MP 代表 MoviePilot，HA 代表 Home Assistant，PB 代表 ParrotBox。灰色方块表示未授权或不支持。", "MP = MoviePilot, HA = Home Assistant, PB = ParrotBox. Gray squares indicate unavailable tools.") }}
               </div>
             </div>
           </div>
